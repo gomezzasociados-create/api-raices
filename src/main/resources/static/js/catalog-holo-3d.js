@@ -16,7 +16,7 @@ const HOLO_MODELS = {
 // Caché global compartida entre el catálogo y el asistente
 const sharedCache = (window.__RAICES_GLB_CACHE__ = window.__RAICES_GLB_CACHE__ || {});
 const dracoLoader = new DRACOLoader();
-dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/');
+dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/');
 dracoLoader.preload();
 
 const gltfLoader = new GLTFLoader();
@@ -72,7 +72,18 @@ function orientModelUpright(root, urlHint = '') {
     return { root, size: finalSize, center: finalCenter, triCount };
 }
 
-export function loadSharedGlb(url) {
+function resolveFastUrl(url) {
+    if (!url) return url;
+    if (/PULPAS_DETOX_3D\.glb/i.test(url)) return '/pulpas-detox-3d.glb?v=1';
+    if (/PULPAS_ANTIOX_3D\.glb/i.test(url)) return '/pulpas-antiox-3d.glb?v=1';
+    if (/PULPAS_CARDIO_3D\.glb/i.test(url)) return '/pulpas-cardio-3d.glb?v=1';
+    if (/PULPAS_QUELANTES_3D\.glb/i.test(url)) return '/pulpas-quelantes-3d.glb?v=1';
+    if (/PULPAS_GAINER_3D\.glb/i.test(url)) return '/pulpas-gainer-3d.glb?v=1';
+    return url;
+}
+
+export function loadSharedGlb(rawUrl) {
+    const url = resolveFastUrl(rawUrl);
     if (sharedCache[url]) return sharedCache[url];
 
     const promise = new Promise((resolve, reject) => {
