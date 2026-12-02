@@ -1,21 +1,41 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
 const HOLO_MODELS = {
-    detox: { url: '/detox-3d.glb?v=3', accent: 0x34d399, laser: 0x00f0ff, label: 'DETOX 3D' },
-    cardio: { url: '/cardio-3d.glb?v=3', accent: 0xf43f5e, laser: 0x00f0ff, label: 'CARDIO 3D' },
-    gainer: { url: '/gainer-3d.glb?v=3', accent: 0xfbbf24, laser: 0x00f0ff, label: 'GAINER 3D' },
-    desparasitante: { url: '/desparasitante-3d.glb?v=2', accent: 0xf97316, laser: 0x00f0ff, label: 'DESPARASITANTE 3D' },
-    black: { url: '/black-3d.glb?v=2', accent: 0x94a3b8, laser: 0x00f0ff, label: 'DARK DETOX 3D' },
-    dark_defence: { url: '/dark-defence-3d.glb?v=2', accent: 0x22c55e, laser: 0x00f0ff, label: 'DARK DEFENCE 3D' },
-    purple: { url: '/purple-3d.glb?v=2', accent: 0xc084fc, laser: 0x00f0ff, label: 'PURPLE DETOX 3D' },
-    quelante: { url: '/quelante-3d.glb?v=2', accent: 0x38bdf8, laser: 0x00f0ff, label: 'QUELANTE 3D' }
+    detox: { url: '/detox-3d.glb?v=4', accent: 0x34d399, laser: 0x00f0ff, label: 'DETOX 3D' },
+    cardio: { url: '/cardio-3d.glb?v=4', accent: 0xf43f5e, laser: 0x00f0ff, label: 'CARDIO 3D' },
+    gainer: { url: '/gainer-3d.glb?v=4', accent: 0xfbbf24, laser: 0x00f0ff, label: 'GAINER 3D' },
+    desparasitante: { url: '/desparasitante-3d.glb?v=3', accent: 0xf97316, laser: 0x00f0ff, label: 'DESPARASITANTE 3D' },
+    black: { url: '/black-3d.glb?v=3', accent: 0x94a3b8, laser: 0x00f0ff, label: 'DARK DETOX 3D' },
+    dark_defence: { url: '/dark-defence-3d.glb?v=3', accent: 0x22c55e, laser: 0x00f0ff, label: 'DARK DEFENCE 3D' },
+    purple: { url: '/purple-3d.glb?v=3', accent: 0xc084fc, laser: 0x00f0ff, label: 'PURPLE DETOX 3D' },
+    quelante: { url: '/quelante-3d.glb?v=3', accent: 0x38bdf8, laser: 0x00f0ff, label: 'QUELANTE 3D' }
 };
 
-// Caché global compartida entre el catálogo y el asistente 3D
+// Caché global compartida entre el catálogo y el asistente
 const sharedCache = (window.__RAICES_GLB_CACHE__ = window.__RAICES_GLB_CACHE__ || {});
+const dracoLoader = new DRACOLoader();
+dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/');
+dracoLoader.preload();
+
 const gltfLoader = new GLTFLoader();
-let loadQueue = Promise.resolve();
+gltfLoader.setDRACOLoader(dracoLoader);
+
+// Pool de 3 descargas concurrentes para que las tarjetas visibles carguen en paralelo y rápido
+const MAX_CONCURRENT_GLB = 3;
+let activeDownloads = 0;
+const pendingJobs = [];
+function pumpGlbQueue() {
+    while (activeDownloads < MAX_CONCURRENT_GLB && pendingJobs.length > 0) {
+        const job = pendingJobs.shift();
+        activeDownloads++;
+        job().finally(() => {
+            activeDownloads--;
+            pumpGlbQueue();
+        });
+    }
+}
 
 function orientModelUpright(root, urlHint = '') {
     root.updateMatrixWorld(true);
@@ -56,27 +76,26 @@ export function loadSharedGlb(url) {
     if (sharedCache[url]) return sharedCache[url];
 
     const promise = new Promise((resolve, reject) => {
-        loadQueue = loadQueue
-            .then(
-                () =>
-                    new Promise((next) => {
-                        gltfLoader.load(
-                            url,
-                            (gltf) => {
-                                const prepared = orientModelUpright(gltf.scene, url);
-                                resolve(prepared);
-                                setTimeout(next, 60);
-                            },
-                            undefined,
-                            (err) => {
-                                delete sharedCache[url];
-                                reject(err);
-                                setTimeout(next, 30);
-                            }
-                        );
-                    })
-            )
-            .catch(() => {});
+        pendingJobs.push(
+            () =>
+                new Promise((done) => {
+                    gltfLoader.load(
+                        url,
+                        (gltf) => {
+                            const prepared = orientModelUpright(gltf.scene, url);
+                            resolve(prepared);
+                            done();
+                        },
+                        undefined,
+                        (err) => {
+                            delete sharedCache[url];
+                            reject(err);
+                            done();
+                        }
+                    );
+                })
+        );
+        pumpGlbQueue();
     });
 
     sharedCache[url] = promise;

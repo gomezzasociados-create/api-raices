@@ -1,5 +1,5 @@
 // sw.js - Service Worker Express Ultra-Rápido para RAÍCES
-const CACHE_NAME = 'raices-express-v19';
+const CACHE_NAME = 'raices-express-v20';
 
 const PRECACHE_ASSETS = [
     '/',
@@ -66,6 +66,8 @@ self.addEventListener('fetch', (event) => {
         req.destination === 'script' ||
         req.destination === 'font' ||
         req.destination === 'image' ||
+        url.pathname.endsWith('.glb') ||
+        url.pathname.endsWith('.gltf') ||
         url.hostname.includes('cdn.jsdelivr.net') ||
         url.hostname.includes('fonts.googleapis.com') ||
         url.hostname.includes('fonts.gstatic.com')
