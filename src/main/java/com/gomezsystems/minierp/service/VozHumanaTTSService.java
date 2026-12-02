@@ -34,7 +34,7 @@ public class VozHumanaTTSService {
     private final ObjectMapper mapper = new ObjectMapper();
     private final Map<String, String> audioCache = new ConcurrentHashMap<>();
 
-    @Value("${ai.openai.tts.voice:ash}")
+    @Value("${ai.openai.tts.voice:coral}")
     private String openAiVoice;
 
     @Value("${ai.elevenlabs.voice.id:pNInz6obpgDQGcFmaJgB}")
@@ -86,22 +86,24 @@ public class VozHumanaTTSService {
     }
 
     private byte[] sintetizarConOpenAiExpresivo(String texto, String apiKey) {
-        String voiceName = (openAiVoice != null && !openAiVoice.isBlank()) ? openAiVoice.trim() : "ash";
+        String voiceName = (openAiVoice != null && !openAiVoice.isBlank()) ? openAiVoice.trim() : "coral";
 
-        // Intento 1: tts-1 optimizado para baja latencia en tiempo real con voz cálida y ritmo ágil
+        // Intento 1: gpt-4o-mini-tts (voz conversacional ultra-natural, cálida y expresiva tipo Gemini)
         try {
-            Map<String, Object> bodyTts1 = Map.of(
-                    "model", "tts-1",
-                    "voice", "echo",
-                    "input", texto,
-                    "speed", 1.28
-            );
+            Map<String, Object> body4o = new HashMap<>();
+            body4o.put("model", "gpt-4o-mini-tts");
+            body4o.put("voice", voiceName);
+            body4o.put("input", texto);
+            body4o.put("response_format", "mp3");
+            body4o.put("speed", 1.06);
+            body4o.put("instructions", "Habla en español latinoamericano con una voz sumamente natural, cálida, amigable y expresiva, como una conversación real y cercana (nada robótica), con entonación alegre, fluida y ritmo natural.");
+
             HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create("https://api.openai.com/v1/audio/speech"))
                     .header("Authorization", "Bearer " + apiKey)
                     .header("Content-Type", "application/json")
-                    .timeout(Duration.ofSeconds(5))
-                    .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(bodyTts1)))
+                    .timeout(Duration.ofSeconds(8))
+                    .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body4o)))
                     .build();
             HttpResponse<byte[]> res = httpClient.send(req, HttpResponse.BodyHandlers.ofByteArray());
             if (res.statusCode() == 200 && res.body() != null && res.body().length > 256) {
@@ -109,22 +111,20 @@ public class VozHumanaTTSService {
             }
         } catch (Exception ignored) {}
 
-        // Intento 2: respaldo con gpt-4o-mini-tts
+        // Intento 2: respaldo con tts-1-hd (voz cálida 'nova')
         try {
-            Map<String, Object> body4o = new HashMap<>();
-            body4o.put("model", "gpt-4o-mini-tts");
-            body4o.put("voice", voiceName);
-            body4o.put("input", texto);
-            body4o.put("response_format", "mp3");
-            body4o.put("speed", 1.28);
-            body4o.put("instructions", "Habla en español latinoamericano con voz muy cálida, amigable, sonriente, cercana y ágil de mostrador, sin pausas largas.");
-
+            Map<String, Object> bodyHd = Map.of(
+                    "model", "tts-1-hd",
+                    "voice", "nova",
+                    "input", texto,
+                    "speed", 1.05
+            );
             HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create("https://api.openai.com/v1/audio/speech"))
                     .header("Authorization", "Bearer " + apiKey)
                     .header("Content-Type", "application/json")
                     .timeout(Duration.ofSeconds(6))
-                    .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body4o)))
+                    .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(bodyHd)))
                     .build();
             HttpResponse<byte[]> res = httpClient.send(req, HttpResponse.BodyHandlers.ofByteArray());
             if (res.statusCode() == 200 && res.body() != null && res.body().length > 256) {
