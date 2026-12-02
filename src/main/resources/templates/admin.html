@@ -1422,14 +1422,19 @@
                                             <div id="badge-costo-porcion-pulpas" class="form-control bg-dark text-info fw-bold text-center border-secondary fs-6 py-2">$0 / porc (50gr)</div>
                                         </div>
                                         <div class="col-md-4">
-                                            <label class="form-label-neon" style="color:var(--p-bio-green)">Foto / Imagen (URL o Subida)</label>
+                                            <label class="form-label-neon" style="color:var(--p-bio-green)">Foto / Imagen / 3D (URL o Subida)</label>
                                             <div class="input-group">
                                                 <input type="text" id="ins-imagen" class="form-control" placeholder="/uploads/media/... o https://...">
-                                                <button class="btn btn-outline-success" type="button" id="btn-upload-pulpas" onclick="document.getElementById('upload-pulpas-file').click()" title="Subir desde dispositivo">
+                                                <button class="btn btn-outline-success" type="button" id="btn-upload-pulpas" onclick="document.getElementById('upload-pulpas-file').click()" title="Subir foto desde dispositivo">
                                                     <i class="bi bi-cloud-arrow-up-fill"></i>
                                                 </button>
+                                                <button class="btn btn-outline-info" type="button" id="btn-upload-pulpas-3d" onclick="document.getElementById('upload-pulpas-3d-file').click()" title="Subir modelo 3D (.glb/.gltf)">
+                                                    <i class="bi bi-box-seam-fill"></i> 3D
+                                                </button>
                                             </div>
+                                            <input type="hidden" id="ins-modelo3d">
                                             <input type="file" id="upload-pulpas-file" class="d-none" accept="image/*" onchange="subirMultimediaBodegaGeneral(this, 'pulpas')">
+                                            <input type="file" id="upload-pulpas-3d-file" class="d-none" accept=".glb,.gltf" onchange="subirModelo3dBodegaGeneral(this, 'pulpas')">
                                         </div>
                                         <div class="col-md-2">
                                             <label class="form-label-neon" style="color:var(--p-bio-green)">Nodo Destino</label>
@@ -1545,14 +1550,19 @@
                                             <div id="badge-costo-porcion-vasos" class="form-control bg-dark text-info fw-bold text-center border-secondary fs-6 py-2">$0</div>
                                         </div>
                                         <div class="col-md-5">
-                                            <label class="form-label-neon" style="color:var(--p-cyan)">Foto / Imagen (URL o Subida)</label>
+                                            <label class="form-label-neon" style="color:var(--p-cyan)">Foto / Imagen / 3D (URL o Subida)</label>
                                             <div class="input-group">
                                                 <input type="text" id="vaso-imagen" class="form-control" placeholder="/uploads/media/... o https://...">
-                                                <button class="btn btn-outline-info" type="button" id="btn-upload-vasos" onclick="document.getElementById('upload-vasos-file').click()" title="Subir desde dispositivo">
+                                                <button class="btn btn-outline-info" type="button" id="btn-upload-vasos" onclick="document.getElementById('upload-vasos-file').click()" title="Subir foto desde dispositivo">
                                                     <i class="bi bi-cloud-arrow-up-fill"></i>
                                                 </button>
+                                                <button class="btn btn-outline-warning" type="button" id="btn-upload-vasos-3d" onclick="document.getElementById('upload-vasos-3d-file').click()" title="Subir modelo 3D (.glb/.gltf)">
+                                                    <i class="bi bi-box-seam-fill"></i> 3D
+                                                </button>
                                             </div>
+                                            <input type="hidden" id="vaso-modelo3d">
                                             <input type="file" id="upload-vasos-file" class="d-none" accept="image/*" onchange="subirMultimediaBodegaGeneral(this, 'vasos')">
+                                            <input type="file" id="upload-vasos-3d-file" class="d-none" accept=".glb,.gltf" onchange="subirModelo3dBodegaGeneral(this, 'vasos')">
                                         </div>
                                         <div class="col-md-3">
                                             <label class="form-label-neon" style="color:var(--p-cyan)">Nodo Destino</label>
@@ -1655,14 +1665,19 @@
                                             <div id="badge-costo-porcion-shots" class="form-control bg-dark text-info fw-bold text-center border-secondary fs-6 py-2">$0 / porc</div>
                                         </div>
                                         <div class="col-md-4">
-                                            <label class="form-label-neon" style="color:var(--p-magenta)">Foto / Imagen (URL o Subida)</label>
+                                            <label class="form-label-neon" style="color:var(--p-magenta)">Foto / Imagen / 3D (URL o Subida)</label>
                                             <div class="input-group">
                                                 <input type="text" id="shot-imagen" class="form-control" placeholder="/uploads/media/... o https://...">
-                                                <button class="btn btn-outline-danger" type="button" id="btn-upload-shots" onclick="document.getElementById('upload-shots-file').click()" title="Subir desde dispositivo" style="color:var(--p-magenta); border-color:var(--p-magenta);">
+                                                <button class="btn btn-outline-danger" type="button" id="btn-upload-shots" onclick="document.getElementById('upload-shots-file').click()" title="Subir foto desde dispositivo" style="color:var(--p-magenta); border-color:var(--p-magenta);">
                                                     <i class="bi bi-cloud-arrow-up-fill"></i>
                                                 </button>
+                                                <button class="btn btn-outline-info" type="button" id="btn-upload-shots-3d" onclick="document.getElementById('upload-shots-3d-file').click()" title="Subir modelo 3D (.glb/.gltf)">
+                                                    <i class="bi bi-box-seam-fill"></i> 3D
+                                                </button>
                                             </div>
+                                            <input type="hidden" id="shot-modelo3d">
                                             <input type="file" id="upload-shots-file" class="d-none" accept="image/*" onchange="subirMultimediaBodegaGeneral(this, 'shots')">
+                                            <input type="file" id="upload-shots-3d-file" class="d-none" accept=".glb,.gltf" onchange="subirModelo3dBodegaGeneral(this, 'shots')">
                                         </div>
                                         <div class="col-md-2">
                                             <label class="form-label-neon" style="color:var(--p-magenta)">Nodo Destino</label>
@@ -1874,14 +1889,19 @@
                                             <div id="badge-costo-porcion-armatubatido" class="form-control bg-dark text-info fw-bold text-center border-secondary fs-6 py-2">$0 Compra • $0 Menú</div>
                                         </div>
                                         <div class="col-md-3">
-                                            <label class="form-label-neon" style="color:var(--p-warning)">Foto / Video (URL o Subida)</label>
+                                            <label class="form-label-neon" style="color:var(--p-warning)">Foto / Video / 3D</label>
                                             <div class="input-group">
                                                 <input type="text" id="armatubatido-imagen" class="form-control" placeholder="/uploads/media/... o https://...">
-                                                <button class="btn btn-outline-warning" type="button" id="btn-upload-armatubatido" onclick="document.getElementById('upload-armatubatido-file').click()" title="Subir desde dispositivo">
+                                                <button class="btn btn-outline-warning" type="button" id="btn-upload-armatubatido" onclick="document.getElementById('upload-armatubatido-file').click()" title="Subir foto/video desde dispositivo">
                                                     <i class="bi bi-cloud-arrow-up-fill"></i>
                                                 </button>
+                                                <button class="btn btn-outline-info" type="button" id="btn-upload-armatubatido-3d" onclick="document.getElementById('upload-armatubatido-3d-file').click()" title="Subir modelo 3D (.glb/.gltf)">
+                                                    <i class="bi bi-box-seam-fill"></i> 3D
+                                                </button>
                                             </div>
+                                            <input type="hidden" id="armatubatido-modelo3d">
                                             <input type="file" id="upload-armatubatido-file" class="d-none" accept="image/*,video/*" onchange="subirMultimediaArmaTuBatido(this)">
+                                            <input type="file" id="upload-armatubatido-3d-file" class="d-none" accept=".glb,.gltf" onchange="subirModelo3dBodegaGeneral(this, 'armatubatido')">
                                         </div>
                                         <div class="col-md-2">
                                             <label class="form-label-neon" style="color:var(--p-warning)">Nodo Destino</label>
@@ -2368,6 +2388,16 @@
                                 </button>
                             </div>
                             <input type="file" id="upload-nuevo-prod" class="d-none" accept="image/*,video/*" onchange="subirMultimediaNuevoProd(this)">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label-neon" style="color:#00f0ff;">Modelo 3D (.glb)</label>
+                            <div class="input-group">
+                                <input type="text" id="nuevo-prod-modelo3d" class="form-control" placeholder="/uploads/media/...glb">
+                                <button class="btn btn-outline-info" type="button" id="btn-upload-nuevo-modelo3d" onclick="document.getElementById('upload-nuevo-modelo3d').click()" title="Subir archivo 3D (.glb/.gltf)">
+                                    <i class="bi bi-box-seam-fill"></i>
+                                </button>
+                            </div>
+                            <input type="file" id="upload-nuevo-modelo3d" class="d-none" accept=".glb,.gltf" onchange="subirModelo3dNuevoProd(this)">
                         </div>
                         <div class="col-md-2">
                             <button class="btn btn-bio w-100 py-2 fw-bold" style="background:var(--p-magenta); color:#fff;" onclick="guardarNuevoProducto()">
@@ -5725,9 +5755,12 @@
                                 <span class="fw-bold text-warning font-orbitron">${nodo}</span>
                             </div>
                         </div>
-                        <div class="col-md-3">
-                            <button class="btn btn-sm btn-outline-info font-orbitron w-100 py-2" type="button" onclick="iniciarSubidaFotoInsumo(${id})">
+                        <div class="col-md-3 d-flex flex-column gap-1">
+                            <button class="btn btn-sm btn-outline-info font-orbitron w-100 py-1" type="button" onclick="iniciarSubidaFotoInsumo(${id})">
                                 <i class="bi bi-camera me-1"></i> CAMBIAR FOTO
+                            </button>
+                            <button class="btn btn-sm ${i.modelo3d ? 'btn-info text-dark fw-bold' : 'btn-outline-warning'} font-orbitron w-100 py-1" type="button" onclick="iniciarSubidaModelo3dInsumo(${id})">
+                                <i class="bi bi-box-seam-fill me-1"></i> ${i.modelo3d ? 'CAMBIAR 3D (.GLB)' : 'SUBIR 3D (.GLB)'}
                             </button>
                         </div>
                     </div>
@@ -5810,6 +5843,9 @@
                 <!-- DERECHA: BOTONES DE ACCIÓN HORIZONTALES -->
                 <div class="d-flex align-items-center gap-1 ms-auto flex-shrink-0" onclick="event.stopPropagation();">
                     ${tipoBodega === 'armatubatido' ? `<button class="btn btn-sm btn-outline-warning font-orbitron px-2 py-1" onclick="abrirCalculadoraConInsumo('${tipoBodega}', ${id})" title="Calculadora 1-% Margen Real"><i class="bi bi-calculator me-1"></i> <span class="d-none d-md-inline" style="font-size: 0.75rem;">1-%</span></button>` : ''}
+                    <button class="btn btn-sm ${i.modelo3d ? 'btn-info text-dark fw-bold' : 'btn-outline-warning'} font-orbitron px-2 py-1" onclick="iniciarSubidaModelo3dInsumo(${id})" title="${i.modelo3d ? '3D Activo — Cambiar modelo .glb' : 'Subir modelo 3D (.glb/.gltf)'}">
+                        <i class="bi bi-box-seam-fill"></i> <span class="d-none d-md-inline" style="font-size: 0.72rem;">3D</span>
+                    </button>
                     <button class="btn btn-sm btn-outline-info px-2 py-1" onclick="editarInsumo(${id})" title="Editar y Calibrar Insumo">
                         <i class="bi bi-pencil-square"></i>
                     </button>
@@ -7122,6 +7158,16 @@
         if(dosisVal !== undefined && dosisVal !== null) { payload.cantidadPorcion = dosisVal; }
         if(id) { payload.idInsumo = parseInt(id); }
         if(imgVal) { payload.imagen = imgVal; }
+        const modelo3dMap = {
+            pulpas: 'ins-modelo3d',
+            vasos: 'vaso-modelo3d',
+            shots: 'shot-modelo3d',
+            armatubatido: 'armatubatido-modelo3d'
+        };
+        const m3dEl = modelo3dMap[tipo] ? document.getElementById(modelo3dMap[tipo]) : null;
+        if (m3dEl && m3dEl.value.trim()) {
+            payload.modelo3d = m3dEl.value.trim();
+        }
 
         fetch('/api/insumos/guardar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
         .then(async (res) => {
@@ -9148,11 +9194,27 @@
                                             <label class="form-label-neon small mb-1">URL Pública / Externa</label>
                                             <input type="text" id="img-prod-${p.id}" value="${p.imagen || ''}" class="form-control form-control-sm text-info bg-dark mb-2" placeholder="/uploads/media/... o https://..." oninput="actualizarPreviewImg(${p.id})" onchange="actualizarProducto(${p.id})" ${attrReadonly}>
                                             ${esSupremo ? `
-                                                <label for="subir-media-${p.id}" class="btn btn-sm btn-outline-info font-orbitron w-100 text-nowrap" id="btn-subir-media-${p.id}" style="cursor: pointer;">
+                                                <label for="subir-media-${p.id}" class="btn btn-sm btn-outline-info font-orbitron w-100 text-nowrap mb-2" id="btn-subir-media-${p.id}" style="cursor: pointer;">
                                                     <i class="bi bi-cloud-arrow-up-fill me-1"></i> SUBIR FOTO O VIDEO
                                                 </label>
                                                 <input type="file" id="subir-media-${p.id}" class="d-none" accept="image/*,video/*" onchange="subirMultimediaItem(${p.id}, this)">
                                             ` : ''}
+                                            <div class="mt-2 pt-2 border-top border-info border-opacity-25 text-start">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <label class="form-label-neon small mb-0" style="color:#00f0ff;"><i class="bi bi-box-seam-fill me-1"></i> MODELO 3D (.GLB)</label>
+                                                    <span id="badge-3d-${p.id}" class="badge ${p.modelo3d ? 'bg-info text-dark' : 'bg-secondary bg-opacity-50 text-white-50'}" style="font-size:0.65rem;">${p.modelo3d ? '3D ACTIVO' : 'AUTO / SIN 3D'}</span>
+                                                </div>
+                                                <div class="input-group input-group-sm mb-1">
+                                                    <input type="text" id="modelo3d-prod-${p.id}" value="${p.modelo3d || ''}" class="form-control form-control-sm text-info bg-dark" placeholder="/uploads/media/...glb o /detox-3d.glb" onchange="actualizarProducto(${p.id})" ${attrReadonly}>
+                                                    ${esSupremo ? `<button class="btn btn-outline-secondary" type="button" onclick="limpiarModelo3dItem(${p.id})" title="Quitar modelo 3D personalizado"><i class="bi bi-x-lg"></i></button>` : ''}
+                                                </div>
+                                                ${esSupremo ? `
+                                                    <label for="subir-modelo3d-${p.id}" class="btn btn-sm btn-outline-warning font-orbitron w-100 text-nowrap" id="btn-subir-modelo3d-${p.id}" style="cursor: pointer; font-size:0.72rem;">
+                                                        <i class="bi bi-stars me-1"></i> CAMBIAR VASO 3D (.GLB)
+                                                    </label>
+                                                    <input type="file" id="subir-modelo3d-${p.id}" class="d-none" accept=".glb,.gltf" onchange="subirModelo3dItem(${p.id}, this)">
+                                                ` : ''}
+                                            </div>
                                         </div>
 
                                         <!-- COLUMNA 2: DATOS COMERCIALES & PARAMETROS -->
@@ -9441,6 +9503,85 @@
         }
     }
 
+    async function subirModelo3dItem(id, inputElement) {
+        const file = inputElement.files?.[0];
+        if (!file) return;
+
+        const labelBtn = document.getElementById(`btn-subir-modelo3d-${id}`);
+        const originalText = labelBtn ? labelBtn.innerHTML : '';
+        if (labelBtn) labelBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Subiendo 3D...';
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const res = await fetch('/api/media/subir', { method: 'POST', body: formData });
+            if (res.ok) {
+                const data = await res.json();
+                const inputUrl = document.getElementById(`modelo3d-prod-${id}`);
+                const badge = document.getElementById(`badge-3d-${id}`);
+                if (inputUrl) {
+                    inputUrl.value = data.url;
+                    if (badge) {
+                        badge.className = 'badge bg-info text-dark';
+                        badge.textContent = '3D ACTIVO';
+                    }
+                    await actualizarProducto(id);
+                }
+                alert(`✅ Modelo 3D (.glb) actualizado en el catálogo.\nURL: ${data.url}`);
+            } else {
+                const err = await res.json();
+                alert(`⚠️ Error al subir modelo 3D: ${err.error || res.statusText}`);
+            }
+        } catch (e) {
+            alert('Error de red al subir modelo 3D: ' + e.message);
+        } finally {
+            if (labelBtn) labelBtn.innerHTML = originalText;
+            inputElement.value = '';
+        }
+    }
+
+    function limpiarModelo3dItem(id) {
+        const inputUrl = document.getElementById(`modelo3d-prod-${id}`);
+        const badge = document.getElementById(`badge-3d-${id}`);
+        if (inputUrl) inputUrl.value = '';
+        if (badge) {
+            badge.className = 'badge bg-secondary bg-opacity-50 text-white-50';
+            badge.textContent = 'AUTO / SIN 3D';
+        }
+        actualizarProducto(id);
+    }
+
+    async function subirModelo3dNuevoProd(inputElement) {
+        const file = inputElement.files?.[0];
+        if (!file) return;
+
+        const btn = document.getElementById('btn-upload-nuevo-modelo3d');
+        const originalText = btn ? btn.innerHTML : '';
+        if (btn) btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const res = await fetch('/api/media/subir', { method: 'POST', body: formData });
+            if (res.ok) {
+                const data = await res.json();
+                const input = document.getElementById('nuevo-prod-modelo3d');
+                if (input) input.value = data.url;
+                alert(`✅ Modelo 3D cargado: ${data.url}`);
+            } else {
+                const err = await res.json();
+                alert(`⚠️ Error: ${err.error || res.statusText}`);
+            }
+        } catch (e) {
+            alert('Error de red al subir modelo 3D: ' + e.message);
+        } finally {
+            if (btn) btn.innerHTML = originalText;
+            inputElement.value = '';
+        }
+    }
+
     async function subirMultimediaNuevoProd(inputElement) {
         const file = inputElement.files?.[0];
         if (!file) return;
@@ -9553,6 +9694,99 @@
         } catch (err) {
             console.error('Error procesando foto rápida:', err);
             alert('❌ Error al procesar imagen: ' + err.message);
+        }
+    }
+
+    let insumoIdParaModelo3d = null;
+    function iniciarSubidaModelo3dInsumo(idInsumo) {
+        insumoIdParaModelo3d = idInsumo;
+        let fileInput = document.getElementById('input-modelo3d-rapido-insumo');
+        if (!fileInput) {
+            fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.id = 'input-modelo3d-rapido-insumo';
+            fileInput.accept = '.glb,.gltf';
+            fileInput.className = 'd-none';
+            fileInput.onchange = procesarModelo3dRapidoInsumo;
+            document.body.appendChild(fileInput);
+        }
+        fileInput.value = '';
+        fileInput.click();
+    }
+
+    async function procesarModelo3dRapidoInsumo(e) {
+        const file = e.target?.files?.[0];
+        if (!file || !insumoIdParaModelo3d) return;
+        const idInsumo = insumoIdParaModelo3d;
+        const formData = new FormData();
+        formData.append('file', file);
+        try {
+            const up = await fetch('/api/media/subir', { method: 'POST', body: formData });
+            if (!up.ok) {
+                const err = await up.json().catch(() => ({}));
+                return alert('⚠️ Error subiendo modelo 3D: ' + (err.error || up.statusText));
+            }
+            const data = await up.json();
+            const res = await fetch(`/api/insumos/${idInsumo}/modelo3d`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ modelo3d: data.url })
+            });
+            if (res.ok) {
+                playSound('cash');
+                alert(`✅ ¡Modelo 3D (.glb) guardado!\nURL: ${data.url}`);
+                cargarInsumos();
+            } else {
+                alert('⚠️ Error al guardar modelo 3D en BD: ' + res.statusText);
+            }
+        } catch (err) {
+            alert('❌ Error de red al subir modelo 3D: ' + err.message);
+        }
+    }
+
+    async function subirModelo3dBodegaGeneral(inputElement, tipo) {
+        const file = inputElement.files?.[0];
+        if (!file) return;
+        const mapIds = {
+            pulpas: { btn: 'btn-upload-pulpas-3d', inp: 'ins-modelo3d', id: 'ins-id' },
+            vasos: { btn: 'btn-upload-vasos-3d', inp: 'vaso-modelo3d', id: 'vaso-id' },
+            shots: { btn: 'btn-upload-shots-3d', inp: 'shot-modelo3d', id: 'shot-id' },
+            armatubatido: { btn: 'btn-upload-armatubatido-3d', inp: 'armatubatido-modelo3d', id: 'armatubatido-id' }
+        };
+        const cfg = mapIds[tipo];
+        if (!cfg) return;
+        const btn = document.getElementById(cfg.btn);
+        const orig = btn ? btn.innerHTML : '';
+        if (btn) btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+        const formData = new FormData();
+        formData.append('file', file);
+        try {
+            const up = await fetch('/api/media/subir', { method: 'POST', body: formData });
+            if (!up.ok) {
+                const err = await up.json().catch(() => ({}));
+                return alert('⚠️ Error subiendo 3D: ' + (err.error || up.statusText));
+            }
+            const data = await up.json();
+            const inpEl = document.getElementById(cfg.inp);
+            if (inpEl) inpEl.value = data.url;
+            const idInsumo = document.getElementById(cfg.id)?.value;
+            if (idInsumo) {
+                await fetch(`/api/insumos/${idInsumo}/modelo3d`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ modelo3d: data.url })
+                });
+                playSound('cash');
+                alert(`✅ ¡Modelo 3D (.glb) asignado y guardado!\nURL: ${data.url}`);
+                cargarInsumos();
+            } else {
+                alert(`✅ Modelo 3D cargado (${data.url}). Pulsa GUARDAR / ACTUALIZAR para registrarlo.`);
+            }
+        } catch (err) {
+            alert('❌ Error subiendo modelo 3D: ' + err.message);
+        } finally {
+            if (btn) btn.innerHTML = orig;
+            inputElement.value = '';
         }
     }
 
@@ -9776,6 +10010,7 @@
         const precio = normalizarPrecioCLP(document.getElementById('nuevo-prod-precio').value);
         const descuento = parseFloat(document.getElementById('nuevo-prod-descuento').value) || 0;
         const imagen = document.getElementById('nuevo-prod-imagen').value;
+        const modelo3d = document.getElementById('nuevo-prod-modelo3d')?.value || '';
         const descripcion = document.getElementById('nuevo-prod-descripcion').value;
         const sucursal = document.getElementById('filtro-sucursal-catalogo').value || 'Antofagasta';
 
@@ -9788,7 +10023,7 @@
             const res = await fetch('/api/productos', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ nombre, categoria, precio, descuento, imagen, descripcion, sucursal })
+                body: JSON.stringify({ nombre, categoria, precio, descuento, imagen, modelo3d, descripcion, sucursal })
             });
 
             if (res.ok) {
@@ -9797,6 +10032,7 @@
                 document.getElementById('nuevo-prod-precio').value = '';
                 document.getElementById('nuevo-prod-descuento').value = '0';
                 document.getElementById('nuevo-prod-imagen').value = '';
+                if (document.getElementById('nuevo-prod-modelo3d')) document.getElementById('nuevo-prod-modelo3d').value = '';
                 document.getElementById('nuevo-prod-descripcion').value = '';
                 cargarCatalogo();
                 playSound('success');
@@ -9825,6 +10061,8 @@
         ) || 0;
         const nuevaImagen = document.getElementById(`img-prod-${id}`)?.value 
             || document.getElementById(`img-prod-tabla-${id}`)?.value || '';
+        const nuevoModelo3dInput = document.getElementById(`modelo3d-prod-${id}`);
+        const nuevoModelo3d = nuevoModelo3dInput ? nuevoModelo3dInput.value.trim() : undefined;
         const nuevaDesc = document.getElementById(`desc-prod-${id}`)?.value 
             || document.getElementById(`desc-prod-tabla-${id}`)?.value || '';
         const stockInput = document.getElementById(`stock-prod-${id}`);
@@ -9848,6 +10086,7 @@
             };
             if (nuevoStock !== undefined) bodyPayload.stock = nuevoStock;
             if (nuevaSucursal) bodyPayload.sucursal = nuevaSucursal;
+            if (nuevoModelo3d !== undefined) bodyPayload.modelo3d = nuevoModelo3d;
 
             const res = await fetch(`/api/productos/${id}`, {
                 method: 'PUT',

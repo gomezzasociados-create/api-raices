@@ -29,6 +29,9 @@ public class Producto {
     @Column(columnDefinition = "TEXT")
     private String imagen;
 
+    @Column(columnDefinition = "TEXT")
+    private String modelo3d;
+
     // Constructores
     public Producto() {}
 
@@ -62,4 +65,7 @@ public class Producto {
 
     public String getImagen() { return imagen; }
     public void setImagen(String imagen) { this.imagen = imagen; }
+
+    public String getModelo3d() { return modelo3d; }
+    public void setModelo3d(String modelo3d) { this.modelo3d = modelo3d; }
 }

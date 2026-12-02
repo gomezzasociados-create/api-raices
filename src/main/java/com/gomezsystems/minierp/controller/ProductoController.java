@@ -281,6 +281,7 @@ public class ProductoController {
             }
             if (nuevoProducto.getDescuento() != null) prod.setDescuento(nuevoProducto.getDescuento());
             if (nuevoProducto.getImagen() != null) prod.setImagen(nuevoProducto.getImagen());
+            if (nuevoProducto.getModelo3d() != null) prod.setModelo3d(nuevoProducto.getModelo3d());
             if (nuevoProducto.getDescripcion() != null) prod.setDescripcion(nuevoProducto.getDescripcion());
             if (nuevoProducto.getSucursal() != null) prod.setSucursal(nuevoProducto.getSucursal());
             if (nuevoProducto.getStock() != null) prod.setStock(nuevoProducto.getStock());

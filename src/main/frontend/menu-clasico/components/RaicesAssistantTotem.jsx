@@ -33,7 +33,7 @@ const QUICK_PROMPTS = [
  */
 export default function RaicesAssistantTotem({
   wsUrl,
-  modelUrl = null,
+  modelUrl = 'soy-yo-antigravity.glb',
   sucursal = 'Antofagasta',
   onCartAction,
   defaultOpen = false,

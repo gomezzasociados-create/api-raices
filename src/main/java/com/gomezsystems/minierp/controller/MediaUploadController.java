@@ -30,6 +30,10 @@ public class MediaUploadController {
             "mp4", "webm", "mov", "m4v", "ogv"
     );
 
+    private static final Set<String> EXTENSIONES_3D = Set.of(
+            "glb", "gltf"
+    );
+
     @PostMapping("/subir")
     public ResponseEntity<?> subirMultimedia(@RequestParam("file") MultipartFile file) {
         if (file == null || file.isEmpty()) {
@@ -49,10 +53,11 @@ public class MediaUploadController {
 
         boolean esImagen = EXTENSIONES_IMAGEN.contains(extension);
         boolean esVideo = EXTENSIONES_VIDEO.contains(extension);
+        boolean esModelo3D = EXTENSIONES_3D.contains(extension);
 
-        if (!esImagen && !esVideo) {
+        if (!esImagen && !esVideo && !esModelo3D) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
-                    "error", "Formato no permitido. Solo se aceptan imágenes (jpg, png, webp, gif, svg) o videos (mp4, webm, mov)."
+                    "error", "Formato no permitido. Solo se aceptan imágenes (jpg, png, webp, gif, svg), videos (mp4, webm, mov) o modelos 3D (glb, gltf)."
             ));
         }
 
@@ -76,7 +81,7 @@ public class MediaUploadController {
             Map<String, Object> respuesta = new HashMap<>();
             respuesta.put("url", urlPublica);
             respuesta.put("nombre", nombreFinal);
-            respuesta.put("tipo", esVideo ? "video" : "image");
+            respuesta.put("tipo", esModelo3D ? "3d" : (esVideo ? "video" : "image"));
             respuesta.put("tamano", file.getSize());
             respuesta.put("contentType", file.getContentType());
 

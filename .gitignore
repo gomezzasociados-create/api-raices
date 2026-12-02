@@ -8,3 +8,12 @@ target/
 target-*/
 .idea/
 *.iml
+
+# Almacenamiento persistente de EasyPanel (NUNCA sobreescribir ni subir multimedia local)
+uploads/media/*
+!uploads/media/.gitkeep
+
+# Modelos 3D pesados sin uso en el frontend
+src/main/resources/static/soy-yo-antigravity.glb
+src/main/resources/static/titulo-3d.glb
+src/main/resources/static/js/raices-title-3d.js

@@ -24,6 +24,9 @@ public class Insumo {
     @Column(columnDefinition = "TEXT")
     private String imagen;
 
+    @Column(columnDefinition = "TEXT")
+    private String modelo3d;
+
     private Double precio; // <--- PRECIO DE COMPRA POR PORCIÓN (EN ARMA TU BATIDO) O PRECIO BASE (KILO/LITRO/UNIDAD EN OTRAS BODEGAS)
     private Double precioKilo; // <--- PRECIO POR KILO / LITRO / ENVASE BASE (PARA CALCULAR PRECIO DE LA PORCIÓN AUTOMÁTICAMENTE)
     private String unidadPrecio; // Unidad del precio base: Unidad, Kilo, Paquete, Caja, Mililitro, Litro
@@ -87,6 +90,9 @@ public class Insumo {
 
     public String getImagen() { return imagen; }
     public void setImagen(String imagen) { this.imagen = imagen; }
+
+    public String getModelo3d() { return modelo3d; }
+    public void setModelo3d(String modelo3d) { this.modelo3d = modelo3d; }
 
     public Double getDescuento() { return descuento != null ? descuento : 0.0; }
     public void setDescuento(Double descuento) { this.descuento = (descuento != null) ? descuento : 0.0; }

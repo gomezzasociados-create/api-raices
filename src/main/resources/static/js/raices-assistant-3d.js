@@ -1,7 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const h = React.createElement;
 
@@ -28,730 +26,193 @@ function formatearCLP(n) {
     return '$' + Math.round(Number(n) || 0).toLocaleString('es-CL');
 }
 
-/**
- * Construye la escena 3D completa estilo Kiosco Inteligente (inspirada en tótems conversacionales reales):
- * - Fondo de local cálido con estanterías iluminadas y botellas de batidos/shots de colores.
- * - Cartel luminoso RAÍCES en la pared posterior.
- * - Mostrador de madera/esmeralda en primer plano con termo RAÍCES y terminal POS interactiva.
- * - Personaje 3D carismático ("Rafa, Barista RAÍCES") con párpados, pupilas con mirada viva, cejas expresivas,
- *   mandíbula/labios articulados por onda de audio real (AnalyserNode) y brazos que teclean en el POS y saludan.
- */
-function buildKioskSceneAndCharacter(scene) {
-    const disposables = [];
-    const trackMat = (m) => { disposables.push(m); return m; };
+const SMOOTHIE_CATALOG = {
+    detox: { key: 'detox', label: 'Detox', emoji: '🥬', color: '#22c55e', url: '/detox-3d.glb?v=3' },
+    cardio: { key: 'cardio', label: 'Cardio', emoji: '❤️', color: '#ef4444', url: '/cardio-3d.glb?v=3' },
+    gainer: { key: 'gainer', label: 'Gainer', emoji: '💪', color: '#f59e0b', url: '/gainer-3d.glb?v=3' }
+};
 
-    // Materiales de entorno y personaje
-    const mats = {
-        backWall: trackMat(new THREE.MeshStandardMaterial({ color: 0x162921, roughness: 0.85 })),
-        shelfWood: trackMat(new THREE.MeshStandardMaterial({ color: 0x6e472b, roughness: 0.72 })),
-        counterTop: trackMat(new THREE.MeshStandardMaterial({ color: 0x8c5835, roughness: 0.55, metalness: 0.05 })),
-        counterFront: trackMat(new THREE.MeshStandardMaterial({ color: 0x0b4f2f, roughness: 0.65 })),
-        goldSign: trackMat(new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0x8a6d00, emissiveIntensity: 0.65, roughness: 0.25, metalness: 0.8 })),
-        posBody: trackMat(new THREE.MeshStandardMaterial({ color: 0x2a1c1b, roughness: 0.4, metalness: 0.35 })),
-        posScreen: trackMat(new THREE.MeshBasicMaterial({ color: 0x22ffa3 })),
-        thermosBody: trackMat(new THREE.MeshStandardMaterial({ color: 0x12181b, roughness: 0.32, metalness: 0.55 })),
-        thermosSticker: trackMat(new THREE.MeshBasicMaterial({ color: 0x19d876 })),
-        skin: trackMat(new THREE.MeshStandardMaterial({ color: 0xf2be96, roughness: 0.52, metalness: 0.02 })),
-        skinShade: trackMat(new THREE.MeshStandardMaterial({ color: 0xe3a278, roughness: 0.58 })),
-        hair: trackMat(new THREE.MeshStandardMaterial({ color: 0x2e1b11, roughness: 0.78 })),
-        poloWhite: trackMat(new THREE.MeshStandardMaterial({ color: 0xf7f8f5, roughness: 0.65 })),
-        apronGreen: trackMat(new THREE.MeshStandardMaterial({ color: 0x0e6e40, roughness: 0.52 })),
-        capGreen: trackMat(new THREE.MeshStandardMaterial({ color: 0x134e35, roughness: 0.58 })),
-        eyeWhite: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.15 })),
-        irisBrown: trackMat(new THREE.MeshStandardMaterial({ color: 0x2b1708, roughness: 0.12 })),
-        pupilBlack: trackMat(new THREE.MeshBasicMaterial({ color: 0x050505 })),
-        eyeHighlight: trackMat(new THREE.MeshBasicMaterial({ color: 0xffffff })),
-        mouthCavity: trackMat(new THREE.MeshStandardMaterial({ color: 0x4a1019, roughness: 0.7 })),
-        tongue: trackMat(new THREE.MeshStandardMaterial({ color: 0xd95b66, roughness: 0.55 })),
-        bottleGreen: trackMat(new THREE.MeshStandardMaterial({ color: 0x19d876, emissive: 0x064e28, emissiveIntensity: 0.4, roughness: 0.2 })),
-        bottleRed: trackMat(new THREE.MeshStandardMaterial({ color: 0xff4d6d, emissive: 0x590d22, emissiveIntensity: 0.35, roughness: 0.2 })),
-        bottleGold: trackMat(new THREE.MeshStandardMaterial({ color: 0xffbe0b, emissive: 0x664400, emissiveIntensity: 0.4, roughness: 0.2 })),
-        bottlePurple: trackMat(new THREE.MeshStandardMaterial({ color: 0x9d4edd, emissive: 0x3c096c, emissiveIntensity: 0.4, roughness: 0.2 }))
-    };
-
-    // 1. PARED DE FONDO Y ESTANTERÍAS DEL LOCAL RAÍCES
-    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 4.0), mats.backWall);
-    backWall.position.set(0, 0.4, -1.35);
-    scene.add(backWall);
-
-    // Cartel superior luminoso
-    const signBoard = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.26, 0.06), mats.counterFront);
-    signBoard.position.set(0, 0.98, -1.28);
-    scene.add(signBoard);
-    const signFrame = new THREE.Mesh(new THREE.BoxGeometry(1.21, 0.31, 0.04), mats.goldSign);
-    signFrame.position.set(0, 0.98, -1.30);
-    scene.add(signFrame);
-
-    // Estantes laterales con botellas de elíxires
-    const bottleMats = [mats.bottleGreen, mats.bottleGold, mats.bottleRed, mats.bottlePurple];
-    [-1.05, 1.05].forEach((sideX, sIdx) => {
-        [0.25, 0.68].forEach((shelfY, yIdx) => {
-            const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.045, 0.26), mats.shelfWood);
-            shelf.position.set(sideX, shelfY, -1.18);
-            scene.add(shelf);
-
-            for (let b = -1; b <= 1; b++) {
-                const bMat = bottleMats[(sIdx + yIdx + b + 4) % bottleMats.length];
-                const bottle = new THREE.Group();
-                bottle.position.set(sideX + b * 0.22, shelfY + 0.12, -1.16);
-                bottle.add(new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.18, 12), bMat));
-                const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.035, 10), mats.goldSign);
-                cap.position.y = 0.105;
-                bottle.add(cap);
-                scene.add(bottle);
-            }
-        });
-    });
-
-    // 2. MOSTRADOR FRONTAL DEL KIOSQUERO + PROPS (TERMO Y TERMINAL POS)
-    const counterGroup = new THREE.Group();
-    counterGroup.position.set(0, -0.58, 0.42);
-    scene.add(counterGroup);
-
-    const counterTopMesh = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.09, 0.68), mats.counterTop);
-    counterTopMesh.position.set(0, 0.08, 0);
-    counterGroup.add(counterTopMesh);
-
-    const counterFrontMesh = new THREE.Mesh(new THREE.BoxGeometry(2.76, 0.75, 0.60), mats.counterFront);
-    counterFrontMesh.position.set(0, -0.34, -0.02);
-    counterGroup.add(counterFrontMesh);
-
-    // Termo / Shaker RAÍCES sobre el mostrador (izquierda del espectador, igual al video)
-    const thermos = new THREE.Group();
-    thermos.position.set(-0.62, 0.28, 0.08);
-    counterGroup.add(thermos);
-    thermos.add(new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.078, 0.32, 16), mats.thermosBody));
-    const thermosCap = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.082, 0.06, 16), mats.goldSign);
-    thermosCap.position.y = 0.185;
-    thermos.add(thermosCap);
-    const sticker = new THREE.Mesh(new THREE.CircleGeometry(0.048, 16), mats.thermosSticker);
-    sticker.position.set(0, 0.02, 0.082);
-    thermos.add(sticker);
-
-    // Terminal POS / Mini-Laptop en el mostrador frente al personaje
-    const posTerminal = new THREE.Group();
-    posTerminal.position.set(0.08, 0.13, 0.08);
-    counterGroup.add(posTerminal);
-
-    const posBase = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.025, 0.26), mats.posBody);
-    posTerminal.add(posBase);
-
-    const posMonitorPivot = new THREE.Group();
-    posMonitorPivot.position.set(0, 0.015, 0.11);
-    posMonitorPivot.rotation.x = -0.35;
-    posTerminal.add(posMonitorPivot);
-
-    const posMonitor = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.25, 0.022), mats.posBody);
-    posMonitor.position.set(0, 0.125, 0);
-    posMonitorPivot.add(posMonitor);
-
-    const posGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.33, 0.20), mats.posScreen);
-    posGlow.position.set(0, 0.125, -0.013);
-    posGlow.rotation.y = Math.PI;
-    posMonitorPivot.add(posGlow);
-
-    // 3. PROTOTIPO OFICIAL 3D PINTADO: CHIMPANCÉ RAÍCES (chimp-raices.glb V3 con calce anatómico exacto)
-    const chimpGroup = new THREE.Group();
-    chimpGroup.position.set(0.022, -0.39, -0.05);
-    scene.add(chimpGroup);
-
-    let chimpMorphMesh = null;
-    const gltfLoader = new GLTFLoader();
-
-    // Respaldo procedural ultra-rápido solo durante los milisegundos de carga inicial del GLB
-    const charRoot = new THREE.Group();
-    charRoot.position.set(0, -0.34, -0.10);
-    scene.add(charRoot);
-
-    gltfLoader.load(
-        'chimp-raices.glb?v=6',
-        (gltf) => {
-            charRoot.visible = false;
-            const model = gltf.scene;
-            model.traverse((obj) => {
-                if (obj.isMesh) {
-                    if (obj.material && obj.material.map) {
-                        obj.material.map.colorSpace = THREE.SRGBColorSpace;
-                        obj.material.emissiveMap = obj.material.map;
-                        obj.material.emissive = new THREE.Color(0xfff4e6);
-                        obj.material.emissiveIntensity = 0.16;
-                        obj.material.roughness = 0.68;
-                        obj.material.metalness = 0.04;
-                        obj.material.needsUpdate = true;
-                    }
-                    if (obj.morphTargetInfluences && obj.morphTargetInfluences.length >= 6) {
-                        chimpMorphMesh = obj;
-                    }
-                }
-            });
-            chimpGroup.add(model);
-        },
-        undefined,
-        () => {
-            charRoot.visible = true;
-        }
-    );
-
-    // Torso con Polo Blanco + Delantal RAÍCES + Cuello
-    const torso = new THREE.Group();
-    torso.position.set(0, 0.06, 0);
-    charRoot.add(torso);
-
-    const chest = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.34, 12, 20), mats.poloWhite);
-    torso.add(chest);
-
-    const apron = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.286, 0.305, 0.50, 20, 1, false, -Math.PI * 0.52, Math.PI * 1.04),
-        mats.apronGreen
-    );
-    apron.position.set(0, -0.04, 0.015);
-    torso.add(apron);
-
-    const apronBadge = new THREE.Mesh(new THREE.CircleGeometry(0.055, 18), mats.goldSign);
-    apronBadge.position.set(0.09, 0.09, 0.295);
-    torso.add(apronBadge);
-
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.11, 0.14, 14), mats.skinShade);
-    neck.position.set(0, 0.33, 0.01);
-    torso.add(neck);
-
-    // Brazos articulados (Hombro -> Antebrazo -> Mano expresiva sobre mostrador)
-    function makeArm(side) {
-        const shoulder = new THREE.Group();
-        shoulder.position.set(side * 0.31, 0.20, 0.02);
-        torso.add(shoulder);
-
-        const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.082, 0.13, 8, 12), mats.poloWhite);
-        sleeve.position.set(side * 0.04, -0.07, 0.02);
-        sleeve.rotation.z = -side * 0.22;
-        shoulder.add(sleeve);
-
-        const elbow = new THREE.Group();
-        elbow.position.set(side * 0.07, -0.18, 0.05);
-        shoulder.add(elbow);
-
-        const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.064, 0.18, 8, 12), mats.skin);
-        forearm.position.set(-side * 0.03, -0.06, 0.11);
-        forearm.rotation.x = Math.PI * 0.38;
-        forearm.rotation.z = side * 0.18;
-        elbow.add(forearm);
-
-        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.074, 14, 14), mats.skin);
-        hand.scale.set(1.05, 0.78, 1.18);
-        hand.position.set(-side * 0.06, -0.12, 0.22);
-        elbow.add(hand);
-
-        return { shoulder, elbow, hand };
+function detectSmoothieKeysFromText(text) {
+    const norm = normalizarTexto(text);
+    if (!norm) return null;
+    const found = [];
+    if (/\bdetox\b|espinaca|depur|limpieza/.test(norm)) found.push('detox');
+    if (/\bcardio\b|betarraga|remolacha|corazon|circulacion/.test(norm)) found.push('cardio');
+    if (/\bgainer\b|proteina|masa|muscul|volumen/.test(norm)) found.push('gainer');
+    if (found.length > 0) return found;
+    if (/\b(batidos?|smoothies?|jugos?|licuados?)\b/.test(norm)) {
+        return ['detox', 'cardio', 'gainer'];
     }
-
-    const leftArm = makeArm(-1);
-    const rightArm = makeArm(1);
-
-    // CABEZA EXPRESIVA CON ROSTRO HUMANO CARISMÁTICO
-    const head = new THREE.Group();
-    head.position.set(0, 0.58, 0.03);
-    charRoot.add(head);
-
-    const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.285, 28, 28), mats.skin);
-    cranium.scale.set(0.96, 1.06, 0.95);
-    head.add(cranium);
-
-    // Orejas
-    [-1, 1].forEach((s) => {
-        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 12), mats.skinShade);
-        ear.scale.set(0.45, 0.85, 0.65);
-        ear.position.set(s * 0.275, -0.01, -0.01);
-        head.add(ear);
-    });
-
-    // Cabello y Gorra Barista RAÍCES
-    const hairBack = new THREE.Mesh(
-        new THREE.SphereGeometry(0.292, 22, 18, 0, Math.PI * 2, 0, Math.PI * 0.58),
-        mats.hair
-    );
-    hairBack.position.set(0, 0.04, -0.02);
-    head.add(hairBack);
-
-    const capDome = new THREE.Mesh(
-        new THREE.SphereGeometry(0.296, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.48),
-        mats.capGreen
-    );
-    capDome.position.set(0, 0.08, 0);
-    capDome.rotation.x = -0.12;
-    head.add(capDome);
-
-    const capBrim = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.25, 0.28, 0.032, 20, 1, false, -Math.PI * 0.45, Math.PI * 0.9),
-        mats.capGreen
-    );
-    capBrim.position.set(0, 0.155, 0.16);
-    capBrim.rotation.x = 0.14;
-    head.add(capBrim);
-
-    const capLogo = new THREE.Mesh(new THREE.CircleGeometry(0.045, 16), mats.goldSign);
-    capLogo.position.set(0, 0.21, 0.272);
-    capLogo.rotation.x = -0.2;
-    head.add(capLogo);
-
-    // Ojos grandes expresivos con esclerótica, iris, pupila móvil y párpado superior para parpadeo humano
-    function makeExpressiveEye(x) {
-        const eyeGroup = new THREE.Group();
-        eyeGroup.position.set(x, 0.045, 0.242);
-        head.add(eyeGroup);
-
-        const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.056, 18, 18), mats.eyeWhite);
-        sclera.scale.set(1.0, 1.08, 0.65);
-        eyeGroup.add(sclera);
-
-        const gazeGroup = new THREE.Group();
-        eyeGroup.add(gazeGroup);
-
-        const iris = new THREE.Mesh(new THREE.CircleGeometry(0.031, 16), mats.irisBrown);
-        iris.position.set(0, 0, 0.037);
-        gazeGroup.add(iris);
-
-        const pupil = new THREE.Mesh(new THREE.CircleGeometry(0.016, 14), mats.pupilBlack);
-        pupil.position.set(0, 0, 0.038);
-        gazeGroup.add(pupil);
-
-        const spark = new THREE.Mesh(new THREE.CircleGeometry(0.008, 10), mats.eyeHighlight);
-        spark.position.set(0.011, 0.012, 0.039);
-        gazeGroup.add(spark);
-
-        const upperLid = new THREE.Mesh(
-            new THREE.SphereGeometry(0.060, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.52),
-            mats.skinShade
-        );
-        upperLid.scale.set(1.02, 1.08, 0.72);
-        upperLid.rotation.x = -1.25; // Abierto en reposo
-        eyeGroup.add(upperLid);
-
-        return { eyeGroup, gazeGroup, upperLid };
-    }
-
-    const leftEye = makeExpressiveEye(-0.098);
-    const rightEye = makeExpressiveEye(0.098);
-
-    // Cejas expresivas
-    function makeBrow(x, side) {
-        const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.015, 0.068, 6, 10), mats.hair);
-        brow.position.set(x, 0.132, 0.258);
-        brow.rotation.z = Math.PI * 0.5 - side * 0.06;
-        head.add(brow);
-        return brow;
-    }
-    const leftBrow = makeBrow(-0.10, -1);
-    const rightBrow = makeBrow(0.10, 1);
-
-    // Nariz cálida redondeada
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.038, 14, 14), mats.skinShade);
-    nose.scale.set(0.92, 1.08, 1.15);
-    nose.position.set(0, -0.022, 0.278);
-    head.add(nose);
-
-    // Boca articulada con cavidad bucal y lengua para lip-sync realista
-    const mouthPivot = new THREE.Group();
-    mouthPivot.position.set(0, -0.115, 0.252);
-    head.add(mouthPivot);
-
-    const mouthBg = new THREE.Mesh(new THREE.CapsuleGeometry(0.032, 0.058, 8, 14), mats.mouthCavity);
-    mouthBg.rotation.z = Math.PI * 0.5;
-    mouthBg.scale.set(0.32, 1.0, 0.55);
-    mouthPivot.add(mouthBg);
-
-    const tongueMesh = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 10), mats.tongue);
-    tongueMesh.scale.set(1.2, 0.55, 0.7);
-    tongueMesh.position.set(0, -0.012, 0.008);
-    mouthPivot.add(tongueMesh);
-
-    // Estado interno de micro-expresiones humanas (parpadeo, mirada sacádica, gestos de POS)
-    const anim = {
-        nextBlinkAt: 1.5,
-        blinking: false,
-        blinkPhase: 0,
-        nextSaccadeAt: 1.2,
-        gazeX: 0,
-        gazeY: 0,
-        gestureTimer: 0,
-        gestureType: null
-    };
-
-    function triggerGesture(type, duration = 1.6) {
-        anim.gestureType = type;
-        anim.gestureTimer = duration;
-    }
-
-    function update(dt, t, avatarState, audioLevel) {
-        const isTalking = avatarState === AVATAR_STATES.TALKING;
-        const isListening = avatarState === AVATAR_STATES.LISTENING;
-        const isThinking = avatarState === AVATAR_STATES.THINKING;
-        const isCelebrating = avatarState === AVATAR_STATES.CELEBRATING;
-
-        if (anim.gestureTimer > 0) {
-            anim.gestureTimer = Math.max(0, anim.gestureTimer - dt);
-            if (anim.gestureTimer === 0) anim.gestureType = null;
-        }
-        const isTypingPos = isThinking || anim.gestureType === 'POS_TAP';
-        const isWaving = anim.gestureType === 'WAVE';
-
-        // Respiración orgánica de pecho y hombros
-        const breath = Math.sin(t * 2.1) * 0.014;
-        const bounce = isCelebrating ? Math.abs(Math.sin(t * 7.2)) * 0.045 : 0;
-        charRoot.position.y = -0.34 + breath + bounce;
-        torso.rotation.z = Math.sin(t * 0.9) * 0.018;
-
-        // Postura y mirada natural de la cabeza
-        let headYaw = Math.sin(t * 0.75) * 0.065;
-        let headPitch = Math.sin(t * 1.15) * 0.025;
-        let headRoll = Math.sin(t * 0.6) * 0.025;
-
-        if (isTypingPos) {
-            // Inclina la cabeza mirando activamente la pantalla del monitor POS mientras busca/teclea
-            headYaw = -0.10 + Math.sin(t * 4.5) * 0.05;
-            headPitch = 0.25 + Math.sin(t * 9.0) * 0.025;
-            headRoll = -0.05;
-        } else if (isListening) {
-            // Atención activa: leve inclinación empática escuchando al cliente
-            headYaw = 0.09 + Math.sin(t * 1.6) * 0.03;
-            headPitch = -0.03 + Math.sin(t * 2.8) * 0.02;
-            headRoll = -0.075;
-        } else if (isTalking) {
-            // Conversación humana viva con cadencia natural de cabeza
-            headYaw = Math.sin(t * 2.3) * 0.13 + Math.cos(t * 1.1) * 0.05;
-            headPitch = Math.sin(t * 4.4) * 0.055 - 0.015;
-            headRoll = Math.sin(t * 1.8) * 0.055;
-        } else if (isCelebrating) {
-            headYaw = Math.sin(t * 4.5) * 0.16;
-            headPitch = -0.06 + Math.sin(t * 9.0) * 0.045;
-            headRoll = Math.sin(t * 4.5) * 0.08;
-        }
-
-        head.rotation.y = THREE.MathUtils.lerp(head.rotation.y, headYaw, 0.14);
-        head.rotation.x = THREE.MathUtils.lerp(head.rotation.x, headPitch, 0.14);
-        head.rotation.z = THREE.MathUtils.lerp(head.rotation.z, headRoll, 0.14);
-
-        // Micro-movimientos oculares (saccades humanos)
-        if (t >= anim.nextSaccadeAt) {
-            anim.nextSaccadeAt = t + 1.1 + Math.random() * 2.4;
-            if (isTypingPos) {
-                anim.gazeX = 0.006;
-                anim.gazeY = -0.012;
-            } else {
-                anim.gazeX = (Math.random() - 0.5) * 0.014;
-                anim.gazeY = (Math.random() - 0.5) * 0.009;
-            }
-        }
-        leftEye.gazeGroup.position.x = THREE.MathUtils.lerp(leftEye.gazeGroup.position.x, anim.gazeX, 0.22);
-        leftEye.gazeGroup.position.y = THREE.MathUtils.lerp(leftEye.gazeGroup.position.y, anim.gazeY, 0.22);
-        rightEye.gazeGroup.position.x = THREE.MathUtils.lerp(rightEye.gazeGroup.position.x, anim.gazeX, 0.22);
-        rightEye.gazeGroup.position.y = THREE.MathUtils.lerp(rightEye.gazeGroup.position.y, anim.gazeY, 0.22);
-
-        // Parpadeo natural con párpados superiores
-        if (!anim.blinking && t >= anim.nextBlinkAt) {
-            anim.blinking = true;
-            anim.blinkPhase = 0;
-        }
-        let lidAngle = isListening ? -1.35 : -1.22;
-        if (anim.blinking) {
-            anim.blinkPhase += dt * 16.0;
-            if (anim.blinkPhase >= Math.PI) {
-                anim.blinking = false;
-                anim.nextBlinkAt = t + 2.0 + Math.random() * 3.5;
-            } else {
-                lidAngle = THREE.MathUtils.lerp(-1.22, -0.08, Math.sin(anim.blinkPhase));
-            }
-        }
-        leftEye.upperLid.rotation.x = lidAngle;
-        rightEye.upperLid.rotation.x = lidAngle;
-
-        // Cejas expresivas
-        const browOffset = isListening
-            ? 0.022
-            : isCelebrating
-            ? 0.032
-            : isTalking
-            ? 0.012 + Math.sin(t * 6.2) * 0.014
-            : 0;
-        leftBrow.position.y = THREE.MathUtils.lerp(leftBrow.position.y, 0.132 + browOffset, 0.22);
-        rightBrow.position.y = THREE.MathUtils.lerp(rightBrow.position.y, 0.132 + browOffset, 0.22);
-        leftBrow.rotation.z = THREE.MathUtils.lerp(leftBrow.rotation.z, Math.PI * 0.5 + (isListening ? 0.14 : 0.06), 0.2);
-        rightBrow.rotation.z = THREE.MathUtils.lerp(rightBrow.rotation.z, Math.PI * 0.5 - (isListening ? 0.14 : 0.06), 0.2);
-
-        // Lip-Sync por amplitud real de voz (audioLevel de AnalyserNode) o cadencia silábica
-        const fallbackSyllables = Math.max(0.05, Math.sin(t * 15.0) * 0.5 + Math.sin(t * 9.2) * 0.45);
-        const voiceAmp = audioLevel > 0.015 ? THREE.MathUtils.clamp(audioLevel * 1.75, 0.08, 1.15) : fallbackSyllables;
-
-        let mouthOpen = 0.22;
-        let mouthWidth = 1.05;
-        if (isTalking) {
-            mouthOpen = 0.26 + voiceAmp * 1.35;
-            mouthWidth = 0.88 + (1.0 - Math.min(1, voiceAmp)) * 0.26;
-        } else if (isCelebrating) {
-            mouthOpen = 1.05;
-            mouthWidth = 1.25;
-        } else if (isListening) {
-            mouthOpen = 0.28;
-            mouthWidth = 1.12;
-        }
-        mouthBg.scale.x = THREE.MathUtils.lerp(mouthBg.scale.x, mouthOpen, 0.38);
-        mouthBg.scale.y = THREE.MathUtils.lerp(mouthBg.scale.y, mouthWidth, 0.28);
-        tongueMesh.visible = mouthBg.scale.x > 0.45;
-
-        // Gesticulación humana de brazos sobre el mostrador
-        let lShX = 0.12, lShZ = 0.08, lElX = 0.0;
-        let rShX = 0.12, rShZ = -0.08, rElX = 0.0;
-
-        if (isWaving) {
-            lShX = -0.85;
-            lShZ = 0.55 + Math.sin(t * 10.0) * 0.28;
-            lElX = -0.45;
-        } else if (isTypingPos) {
-            // Teclea ágilmente sobre su terminal POS del mostrador al cargar el pedido o generar QR
-            rShX = 0.32;
-            rShZ = -0.22;
-            rElX = Math.sin(t * 18.0) * 0.12;
-            lShX = 0.28;
-            lShZ = 0.18;
-            lElX = Math.cos(t * 18.0) * 0.10;
-            mats.posScreen.color.setHex(Math.sin(t * 20) > 0 ? 0x00f0ff : 0x22ffa3);
-        } else if (isTalking) {
-            lShX = 0.32 + Math.sin(t * 4.2) * 0.18;
-            lShZ = 0.16 + Math.cos(t * 3.4) * 0.12;
-            lElX = -0.22 + Math.sin(t * 4.8) * 0.15;
-
-            rShX = 0.28 + Math.cos(t * 3.9) * 0.16;
-            rShZ = -0.14 - Math.sin(t * 3.2) * 0.10;
-            rElX = -0.18 + Math.cos(t * 4.5) * 0.14;
-            mats.posScreen.color.setHex(0x22ffa3);
-        } else if (isCelebrating) {
-            lShX = -0.75 + Math.sin(t * 9.0) * 0.2;
-            lShZ = 0.45;
-            rShX = -0.75 + Math.cos(t * 9.0) * 0.2;
-            rShZ = -0.45;
-        } else {
-            mats.posScreen.color.setHex(0x22ffa3);
-        }
-
-        leftArm.shoulder.rotation.x = THREE.MathUtils.lerp(leftArm.shoulder.rotation.x, lShX, 0.18);
-        leftArm.shoulder.rotation.z = THREE.MathUtils.lerp(leftArm.shoulder.rotation.z, lShZ, 0.18);
-        leftArm.elbow.rotation.x = THREE.MathUtils.lerp(leftArm.elbow.rotation.x, lElX, 0.22);
-
-        rightArm.shoulder.rotation.x = THREE.MathUtils.lerp(rightArm.shoulder.rotation.x, rShX, 0.18);
-        rightArm.shoulder.rotation.z = THREE.MathUtils.lerp(rightArm.shoulder.rotation.z, rShZ, 0.18);
-        rightArm.elbow.rotation.x = THREE.MathUtils.lerp(rightArm.elbow.rotation.x, rElX, 0.22);
-
-        // Animación viva libre de deformación facial sobre chimp-raices.glb
-        // Morph targets: [0]=jawTalk, [1]=blink, [4]=breathe, [5]=armGesture
-        if (chimpMorphMesh && chimpMorphMesh.morphTargetInfluences) {
-            const inf = chimpMorphMesh.morphTargetInfluences;
-
-            // [0] Mandíbula/labio inferior sincronizado suavemente con la voz humana de OpenAI
-            const targetJaw = isTalking
-                ? THREE.MathUtils.clamp(voiceAmp * 0.85, 0.04, 0.78)
-                : isCelebrating
-                ? 0.40
-                : 0.0;
-            inf[0] = THREE.MathUtils.lerp(inf[0], targetJaw, 0.40);
-
-            // [1] Parpadeo natural en los ojos reales (y=0.735)
-            const blinkVal = anim.blinking ? Math.sin(anim.blinkPhase) : 0;
-            inf[1] = THREE.MathUtils.clamp(blinkVal, 0, 1);
-
-            inf[2] = 0;
-            inf[3] = 0;
-
-            // [4] Respiración torácica sutil (sin deformar cuello/hombros)
-            inf[4] = 0.22 + 0.22 * Math.sin(t * 2.2);
-
-            // [5] Desactivado: armGesture mueve 9893 vértices sin skinning y rasga hombros/cuello
-            inf[5] = 0;
-        }
-
-        // Encuadre centrado (muestra la gorra Raíces BATIDOS completa arriba) + giro rígido natural sin deformar la cara
-        const baseChimpY = anim.fullBodyMode ? 0.04 : -0.39;
-        const chimpScale = anim.fullBodyMode ? 0.76 : 0.94;
-        chimpGroup.position.x = 0.022;
-        chimpGroup.scale.setScalar(THREE.MathUtils.lerp(chimpGroup.scale.x, chimpScale, 0.14));
-        chimpGroup.position.y = THREE.MathUtils.lerp(
-            chimpGroup.position.y,
-            baseChimpY + Math.sin(t * 2.2) * 0.010 + (isCelebrating ? Math.abs(Math.sin(t * 7.2)) * 0.035 : 0),
-            0.2
-        );
-
-        const naturalYaw = isTypingPos
-            ? -0.10 + Math.sin(t * 3.8) * 0.045
-            : isListening
-            ? 0.10 + Math.sin(t * 1.6) * 0.03
-            : isTalking
-            ? Math.sin(t * 2.1) * 0.14 + Math.cos(t * 1.1) * 0.05
-            : Math.sin(t * 0.85) * 0.06;
-        const naturalPitch = isTypingPos
-            ? 0.15 + Math.sin(t * 7.5) * 0.02
-            : isListening
-            ? -0.03
-            : isTalking
-            ? Math.sin(t * 4.2) * 0.035
-            : 0;
-
-        chimpGroup.rotation.y = THREE.MathUtils.lerp(chimpGroup.rotation.y, (anim.userRotY || 0) + naturalYaw, 0.14);
-        chimpGroup.rotation.x = THREE.MathUtils.lerp(chimpGroup.rotation.x, naturalPitch, 0.14);
-        chimpGroup.rotation.z = THREE.MathUtils.lerp(chimpGroup.rotation.z, Math.sin(t * 1.1) * (isTalking ? 0.025 : 0.01), 0.14);
-        counterGroup.visible = !anim.fullBodyMode;
-    }
-
-    function setFullBodyMode(enabled) {
-        anim.fullBodyMode = Boolean(enabled);
-        if (!enabled) anim.userRotY = 0;
-    }
-
-    function addRotationY(deltaRad) {
-        anim.userRotY = THREE.MathUtils.clamp((anim.userRotY || 0) + deltaRad, -Math.PI, Math.PI);
-    }
-
-    function dispose() {
-        disposables.forEach((m) => m.dispose());
-    }
-
-    return { update, triggerGesture, setFullBodyMode, addRotationY, dispose };
+    return null;
 }
 
-function Kiosk3DStage({ avatarState, audioLevel, lastGestureSignal, fullBodyView, onStageTap }) {
+/**
+ * Luz Slim estilo Siri / Apple Intelligence encima del título RAÍCES.
+ * Se mueve suavemente en reposo y vibra con ondas luminosas al escuchar o hablar.
+ */
+function Kiosk3DStage({ avatarState, audioLevel, onStageTap }) {
     const containerRef = useRef(null);
+    const canvasRef = useRef(null);
     const stateRef = useRef(avatarState);
     const audioRef = useRef(audioLevel);
-    const kioskControllerRef = useRef(null);
-    const dragRef = useRef({ down: false, startX: 0, moved: false });
 
     useEffect(() => { stateRef.current = avatarState; }, [avatarState]);
     useEffect(() => { audioRef.current = audioLevel; }, [audioLevel]);
 
     useEffect(() => {
-        if (kioskControllerRef.current) {
-            kioskControllerRef.current.setFullBodyMode(fullBodyView);
-        }
-    }, [fullBodyView]);
-
-    useEffect(() => {
-        if (lastGestureSignal && kioskControllerRef.current) {
-            kioskControllerRef.current.triggerGesture(lastGestureSignal.type, 1.6);
-        }
-    }, [lastGestureSignal]);
-
-    useEffect(() => {
         const container = containerRef.current;
-        if (!container) return;
+        const canvas = canvasRef.current;
+        if (!container || !canvas) return;
 
-        const canvas = document.createElement('canvas');
-        canvas.style.width = '100%';
-        canvas.style.height = '100%';
-        canvas.style.display = 'block';
-        container.innerHTML = '';
-        container.appendChild(canvas);
-
-        const renderer = new THREE.WebGLRenderer({
-            canvas,
-            antialias: true,
-            powerPreference: 'high-performance',
-            stencil: false
-        });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
-        renderer.outputColorSpace = THREE.SRGBColorSpace;
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.15;
-
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x102119);
-
-        const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 20);
-        camera.position.set(0, 0.18, 2.08);
-        camera.lookAt(0, 0.04, 0);
-
-        scene.add(new THREE.HemisphereLight(0xfff8ee, 0x3b271c, 1.45));
-        const keyLight = new THREE.DirectionalLight(0xfff1d6, 2.0);
-        keyLight.position.set(1.8, 2.6, 2.8);
-        scene.add(keyLight);
-
-        const fillLight = new THREE.DirectionalLight(0xffe8cf, 0.95);
-        fillLight.position.set(-1.8, 1.2, 1.8);
-        scene.add(fillLight);
-
-        const rimLight = new THREE.DirectionalLight(0x34d399, 0.55);
-        rimLight.position.set(0, 1.4, -2.0);
-        scene.add(rimLight);
-
-        const shopWarmGlow = new THREE.PointLight(0xffb703, 1.2, 5);
-        shopWarmGlow.position.set(0, 0.9, -0.8);
-        scene.add(shopWarmGlow);
-
-        const kioskCtrl = buildKioskSceneAndCharacter(scene);
-        kioskControllerRef.current = kioskCtrl;
+        const ctx = canvas.getContext('2d');
+        let w = 440;
+        let hPx = 48;
 
         function resize() {
-            if (!container) return;
-            const w = Math.max(220, container.clientWidth || 340);
-            const hPx = Math.max(220, container.clientHeight || 290);
-            renderer.setSize(w, hPx, false);
-            camera.aspect = w / hPx;
-            camera.updateProjectionMatrix();
+            w = Math.max(220, container.clientWidth || 440);
+            hPx = Math.max(40, container.clientHeight || 48);
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(hPx * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
         resize();
+        const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
+        if (ro) ro.observe(container);
 
-        let ro = null;
-        if (typeof ResizeObserver !== 'undefined') {
-            ro = new ResizeObserver(resize);
-            ro.observe(container);
-        }
-
-        let visible = true;
-        const onVis = () => { visible = !document.hidden; };
-        document.addEventListener('visibilitychange', onVis);
-
-        const clock = new THREE.Clock();
         let rafId = null;
+        let t = 0;
+        let last = performance.now();
+        let smoothAmp = 0.06;
 
-        function animate() {
-            rafId = requestAnimationFrame(animate);
-            if (!visible) return;
-            const dt = Math.min(clock.getDelta(), 0.05);
-            kioskCtrl.update(dt, clock.elapsedTime, stateRef.current, audioRef.current);
-            renderer.render(scene, camera);
+        const ribbons = [
+            { color: 'rgba(0, 240, 255, 0.92)', freq: 2.4, speed: 3.4, phase: 0.0, weight: 2.6 },
+            { color: 'rgba(0, 255, 170, 0.82)', freq: 3.3, speed: -2.8, phase: 1.5, weight: 2.2 },
+            { color: 'rgba(56, 189, 248, 0.72)', freq: 4.2, speed: 4.1, phase: 3.1, weight: 1.8 },
+            { color: 'rgba(250, 204, 21, 0.65)', freq: 2.9, speed: -3.9, phase: 4.4, weight: 1.6 }
+        ];
+
+        function draw(now) {
+            rafId = requestAnimationFrame(draw);
+            if (document.hidden) return;
+            const dt = Math.min((now - last) / 1000, 0.05);
+            last = now;
+            t += dt;
+
+            const st = stateRef.current;
+            const lvl = Number(audioRef.current) || 0;
+            const isTalking = st === AVATAR_STATES.TALKING;
+            const isListening = st === AVATAR_STATES.LISTENING;
+            const isThinking = st === AVATAR_STATES.THINKING;
+            const isCelebrating = st === AVATAR_STATES.CELEBRATING;
+
+            const targetAmp = isTalking
+                ? Math.min(1.0, 0.28 + lvl * 1.15)
+                : isListening
+                ? 0.45 + 0.16 * Math.sin(t * 5.2)
+                : isThinking
+                ? 0.34
+                : isCelebrating
+                ? 0.85
+                : 0.06;
+            smoothAmp += (targetAmp - smoothAmp) * 0.24;
+
+            ctx.clearRect(0, 0, w, hPx);
+
+            const midY = hPx / 2;
+            const padX = 16;
+            const spanW = w - padX * 2;
+
+            // Halo slim de fondo a lo largo de la línea
+            const haloGrad = ctx.createLinearGradient(padX, 0, w - padX, 0);
+            haloGrad.addColorStop(0, 'rgba(0, 240, 255, 0)');
+            haloGrad.addColorStop(0.25, isCelebrating ? 'rgba(250, 204, 21, 0.25)' : 'rgba(0, 240, 255, 0.28)');
+            haloGrad.addColorStop(0.5, isListening ? 'rgba(0, 240, 255, 0.48)' : 'rgba(0, 255, 170, 0.38)');
+            haloGrad.addColorStop(0.75, isCelebrating ? 'rgba(250, 204, 21, 0.25)' : 'rgba(0, 240, 255, 0.28)');
+            haloGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+
+            ctx.fillStyle = haloGrad;
+            ctx.beginPath();
+            ctx.ellipse(w / 2, midY, spanW * 0.48, 4 + smoothAmp * 14, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ondas luminosas Siri sobre la línea slim
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const steps = 84;
+            const maxH = (hPx * 0.40) * smoothAmp;
+
+            ribbons.forEach((rb, rIdx) => {
+                ctx.beginPath();
+                for (let i = 0; i <= steps; i++) {
+                    const u = i / steps;
+                    const x = padX + u * spanW;
+                    // Envolvente suave que se atenúa a 0 en los extremos izquierdo y derecho
+                    const env = Math.pow(Math.sin(u * Math.PI), 1.6);
+                    const speedMult = isThinking ? 2.2 : isTalking ? 1.6 : 1.0;
+                    const wave =
+                        Math.sin(u * Math.PI * 2 * rb.freq + t * rb.speed * speedMult + rb.phase) * 0.7 +
+                        Math.cos(u * Math.PI * 2 * (rb.freq + 1.5) - t * 2.4 + rIdx) * 0.3;
+                    const y = midY + wave * maxH * env;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = rb.color;
+                ctx.lineWidth = rb.weight;
+                ctx.shadowColor = rb.color;
+                ctx.shadowBlur = isTalking || isListening ? 14 : 6;
+                ctx.stroke();
+            });
+
+            // Núcleo slim central brillante
+            const coreGrad = ctx.createLinearGradient(padX, 0, w - padX, 0);
+            coreGrad.addColorStop(0, 'rgba(255,255,255,0)');
+            coreGrad.addColorStop(0.5, isCelebrating ? '#fef08a' : '#e0f2fe');
+            coreGrad.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.strokeStyle = coreGrad;
+            ctx.lineWidth = isTalking || isListening ? 2.2 : 1.4;
+            ctx.beginPath();
+            ctx.moveTo(padX, midY);
+            ctx.lineTo(w - padX, midY);
+            ctx.stroke();
+
+            // Pulso viajero cuando está pensando
+            if (isThinking) {
+                const px = padX + ((Math.sin(t * 4.5) * 0.5 + 0.5) * spanW);
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.arc(px, midY, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
         }
-        animate();
 
+        rafId = requestAnimationFrame(draw);
         return () => {
-            cancelAnimationFrame(rafId);
-            document.removeEventListener('visibilitychange', onVis);
+            if (rafId) cancelAnimationFrame(rafId);
             if (ro) ro.disconnect();
-            kioskCtrl.dispose();
-            renderer.dispose();
         };
     }, []);
 
-    return h('div', {
-        ref: containerRef,
-        onPointerDown: (e) => {
-            dragRef.current = { down: true, startX: e.clientX, lastX: e.clientX, moved: false };
-        },
-        onPointerMove: (e) => {
-            if (!dragRef.current.down) return;
-            const dx = e.clientX - dragRef.current.lastX;
-            dragRef.current.lastX = e.clientX;
-            if (Math.abs(e.clientX - dragRef.current.startX) > 6) {
-                dragRef.current.moved = true;
-            }
-            if (kioskControllerRef.current && Math.abs(dx) > 0) {
-                kioskControllerRef.current.addRotationY(dx * 0.012);
+    return h(
+        'div',
+        {
+            ref: containerRef,
+            onClick: () => { if (onStageTap) onStageTap(); },
+            title: 'Toca la luz para hablar con el asistente RAÍCES',
+            style: {
+                width: '100%',
+                height: '46px',
+                cursor: 'pointer',
+                position: 'relative',
+                background: 'transparent'
             }
         },
-        onPointerUp: () => {
-            const wasDrag = dragRef.current.moved;
-            dragRef.current.down = false;
-            if (!wasDrag && onStageTap) onStageTap();
-        },
-        onPointerLeave: () => { dragRef.current.down = false; },
-        title: 'Arrastra para girar en 3D o toca para hablar por micrófono',
-        style: { width: '100%', height: '100%', cursor: 'grab', position: 'relative', touchAction: 'none' }
-    });
+        h('canvas', {
+            ref: canvasRef,
+            style: { width: '100%', height: '100%', display: 'block' }
+        })
+    );
 }
 
 function selectBestBrowserVoice() {
@@ -923,6 +384,7 @@ function RaicesKioskAssistantApp() {
     const [gestureSignal, setGestureSignal] = useState(null);
     const [openaiActive, setOpenaiActive] = useState(false);
     const [fullBodyView, setFullBodyView] = useState(false);
+    const [showcaseProducts, setShowcaseProducts] = useState(null);
 
     const wsRef = useRef(null);
     const recognitionRef = useRef(null);
@@ -930,7 +392,34 @@ function RaicesKioskAssistantApp() {
     const activeSourceRef = useRef(null);
     const rafMeterRef = useRef(null);
     const autoListenTimerRef = useRef(null);
+    const showcaseTimerRef = useRef(null);
+    const showcaseActiveRef = useRef(false);
     const greetedOnceRef = useRef(false);
+
+    const openShowcase = useCallback((keys, autoCloseMs = 0) => {
+        clearTimeout(showcaseTimerRef.current);
+        if (!keys || keys.length === 0) {
+            showcaseActiveRef.current = false;
+            setShowcaseProducts(null);
+            return;
+        }
+        showcaseActiveRef.current = true;
+        setShowcaseProducts(keys);
+        if (autoCloseMs > 0) {
+            showcaseTimerRef.current = setTimeout(() => {
+                if (!isSpeakingRef.current) {
+                    showcaseActiveRef.current = false;
+                    setShowcaseProducts(null);
+                }
+            }, autoCloseMs);
+        }
+    }, []);
+
+    const closeShowcase = useCallback(() => {
+        clearTimeout(showcaseTimerRef.current);
+        showcaseActiveRef.current = false;
+        setShowcaseProducts(null);
+    }, []);
 
     const handsFreeRef = useRef(handsFree);
     const conversationActiveRef = useRef(true);
@@ -982,6 +471,16 @@ function RaicesKioskAssistantApp() {
         setAvatarState(AVATAR_STATES.IDLE);
         const bgAudio = document.getElementById('mainAudio');
         if (bgAudio && !bgAudio.paused) bgAudio.volume = 0.14;
+
+        if (showcaseActiveRef.current) {
+            clearTimeout(showcaseTimerRef.current);
+            showcaseTimerRef.current = setTimeout(() => {
+                if (!isSpeakingRef.current) {
+                    showcaseActiveRef.current = false;
+                    setShowcaseProducts(null);
+                }
+            }, 7500);
+        }
 
         if (expectingReply && conversationActiveRef.current && handsFreeRef.current) {
             clearTimeout(autoListenTimerRef.current);
@@ -1086,6 +585,11 @@ function RaicesKioskAssistantApp() {
         stopRecognitionSafely();
         isSpeakingRef.current = true;
 
+        const spokenSmoothies = detectSmoothieKeysFromText(text);
+        if (spokenSmoothies) {
+            openShowcase(spokenSmoothies, 0);
+        }
+
         let b64 = audioBase64;
         if (!b64) {
             try {
@@ -1130,7 +634,7 @@ function RaicesKioskAssistantApp() {
         utt.onend = () => finishSpeakingAndMaybeListen(expectingReply);
         utt.onerror = () => finishSpeakingAndMaybeListen(expectingReply);
         window.speechSynthesis.speak(utt);
-    }, [finishSpeakingAndMaybeListen, playNeuralAudioBase64, stopRecognitionSafely]);
+    }, [finishSpeakingAndMaybeListen, openShowcase, playNeuralAudioBase64, stopRecognitionSafely]);
 
     const openQrPaymentScreen = useCallback(async (metodo = 'MercadoPago') => {
         const bridge = window.RaicesMenuBridge;
@@ -1272,6 +776,10 @@ function RaicesKioskAssistantApp() {
         if (!silentUserBubble) {
             setUserSubtitle(txt);
         }
+        const askedSmoothies = detectSmoothieKeysFromText(txt);
+        if (askedSmoothies) {
+            openShowcase(askedSmoothies, 18000);
+        }
         setAvatarState(AVATAR_STATES.THINKING);
         setAssistantSubtitle('🔍 Consultando en el monitor POS...');
         setGestureSignal({ type: 'POS_TAP', ts: Date.now() });
@@ -1303,7 +811,29 @@ function RaicesKioskAssistantApp() {
         } catch (e) {
             setAvatarState(AVATAR_STATES.IDLE);
         }
-    }, [handleAssistantResponse]);
+    }, [handleAssistantResponse, openShowcase]);
+
+    const handleFridgeTap = useCallback(() => {
+        if (showcaseActiveRef.current && Array.isArray(showcaseProducts) && showcaseProducts.length === 3) {
+            closeShowcase();
+            return;
+        }
+        openShowcase(['detox', 'cardio', 'gainer'], 15000);
+        setGestureSignal({ type: 'FRIDGE_REACH', ts: Date.now() });
+        if (!isSpeakingRef.current) {
+            speakHuman('¡Aquí tienes nuestra nevera RAÍCES! Tenemos Detox, Cardio y Gainer. Toca cualquiera para verlo en 3D o pedírmelo.', {
+                expectingReply: true
+            });
+        }
+    }, [closeShowcase, openShowcase, showcaseProducts, speakHuman]);
+
+    const handleProductTap = useCallback((key) => {
+        const info = SMOOTHIE_CATALOG[key];
+        if (!info) return;
+        openShowcase([key], 18000);
+        setGestureSignal({ type: 'FRIDGE_REACH', ts: Date.now() });
+        sendUtteranceToBrain(`Cuéntame sobre el batido ${info.label}`);
+    }, [openShowcase, sendUtteranceToBrain]);
 
     const startListening = useCallback((isAutoReopen = false) => {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1469,464 +999,155 @@ function RaicesKioskAssistantApp() {
         }
     });
 
-    if (!isOpen) {
-        return h(
-            'button',
-            {
-                type: 'button',
-                onClick: () => setIsOpen(true),
-                style: {
-                    position: 'fixed',
-                    bottom: '90px',
-                    right: '16px',
-                    zIndex: 9995,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    padding: '11px 18px',
-                    borderRadius: '999px',
-                    border: '2px solid #ffd700',
-                    background: 'linear-gradient(135deg, #0d6e3f, #052917)',
-                    color: '#fff',
-                    boxShadow: '0 10px 28px rgba(0,0,0,0.85)',
-                    fontFamily: "'Orbitron', sans-serif",
-                    fontSize: '0.8rem',
-                    fontWeight: 800,
-                    cursor: 'pointer'
-                }
-            },
-            h('span', {
-                style: {
-                    width: '11px',
-                    height: '11px',
-                    borderRadius: '50%',
-                    background: '#22ffa3',
-                    boxShadow: '0 0 10px #22ffa3'
-                }
-            }),
-            h('span', null, 'HABLAR CON GM GUARDIÁN'),
-            h('i', { className: 'bi bi-mic-fill', style: { color: '#ffd700' } })
-        );
-    }
+    const isActiveVoice =
+        avatarState === AVATAR_STATES.LISTENING ||
+        avatarState === AVATAR_STATES.TALKING ||
+        avatarState === AVATAR_STATES.THINKING ||
+        avatarState === AVATAR_STATES.CELEBRATING;
 
     return h(
-        'aside',
+        'div',
         {
-            'aria-label': 'Kiosco Inteligente 3D RAÍCES',
+            'aria-label': 'Asistente de Voz RAÍCES',
             style: {
-                position: 'fixed',
-                bottom: '84px',
-                right: '14px',
-                width: 'min(365px, calc(100vw - 24px))',
-                height: 'min(545px, calc(100vh - 98px))',
-                zIndex: 9996,
+                width: 'min(94vw, 540px)',
+                margin: '0 auto 4px',
                 display: 'flex',
                 flexDirection: 'column',
-                borderRadius: '22px',
-                overflow: 'hidden',
-                border: '2px solid rgba(255, 215, 0, 0.75)',
-                background: '#102119',
-                boxShadow: '0 22px 55px rgba(0,0,0,0.92)'
+                alignItems: 'center',
+                gap: '4px',
+                position: 'relative',
+                zIndex: 30
             }
         },
+        // Luz slim animada encima del título RAÍCES
+        h(Kiosk3DStage, {
+            avatarState,
+            audioLevel,
+            onStageTap: toggleMicrophone
+        }),
 
-        // Barra superior minimalista del Kiosco
+        // Controles slim + estado en una sola línea sutil
         h(
             'div',
             {
                 style: {
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '7px 11px',
-                    background: 'rgba(3, 18, 10, 0.94)',
-                    borderBottom: '1px solid rgba(255,215,0,0.25)'
+                    justifyContent: 'center',
+                    flexWrap: 'wrap',
+                    gap: '8px'
                 }
             },
             h(
-                'div',
-                { style: { display: 'flex', alignItems: 'center', gap: '7px' } },
-                h('span', {
+                'button',
+                {
+                    type: 'button',
+                    onClick: toggleMicrophone,
                     style: {
-                        width: '9px',
-                        height: '9px',
-                        borderRadius: '50%',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '3px 12px',
+                        borderRadius: '999px',
+                        border:
+                            avatarState === AVATAR_STATES.LISTENING
+                                ? '1px solid #00f0ff'
+                                : '1px solid rgba(0, 240, 255, 0.35)',
                         background:
                             avatarState === AVATAR_STATES.LISTENING
-                                ? '#00f0ff'
-                                : avatarState === AVATAR_STATES.THINKING
-                                ? '#00f0ff'
-                                : avatarState === AVATAR_STATES.TALKING
-                                ? '#ffd700'
-                                : '#22ffa3',
-                        boxShadow: '0 0 8px currentColor'
+                                ? 'rgba(0, 240, 255, 0.16)'
+                                : 'rgba(2, 16, 14, 0.55)',
+                        color: avatarState === AVATAR_STATES.LISTENING ? '#7df9ff' : '#cbd5e1',
+                        fontFamily: "'Orbitron', sans-serif",
+                        fontSize: '0.64rem',
+                        fontWeight: 800,
+                        letterSpacing: '0.8px',
+                        cursor: 'pointer',
+                        backdropFilter: 'blur(4px)'
                     }
+                },
+                h('i', {
+                    className: avatarState === AVATAR_STATES.LISTENING ? 'bi bi-soundwave' : 'bi bi-mic-fill',
+                    style: { color: avatarState === AVATAR_STATES.LISTENING ? '#00f0ff' : '#22ffa3' }
                 }),
-                h(
-                    'span',
-                    {
-                        style: {
-                            fontFamily: "'Orbitron', sans-serif",
-                            fontSize: '0.68rem',
-                            fontWeight: 800,
-                            color: '#fff',
-                            letterSpacing: '0.5px'
-                        }
-                    },
-                    avatarState === AVATAR_STATES.LISTENING
-                        ? 'TE ESCUCHO...'
-                        : avatarState === AVATAR_STATES.THINKING
-                        ? 'BUSCANDO EN EL POS...'
-                        : avatarState === AVATAR_STATES.TALKING
-                        ? 'GM GUARDIÁN · HABLANDO'
-                        : 'GM GUARDIÁN DE RAÍCES'
-                )
+                avatarState === AVATAR_STATES.LISTENING
+                    ? 'ESCUCHANDO...'
+                    : avatarState === AVATAR_STATES.THINKING
+                    ? 'PROCESANDO...'
+                    : avatarState === AVATAR_STATES.TALKING
+                    ? 'HABLANDO...'
+                    : 'ASISTENTE DE VOZ · TOCA PARA HABLAR'
             ),
             h(
-                'div',
-                { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
-                h(
-                    'span',
-                    {
-                        title: openaiActive
-                            ? 'Cerebro y voz OpenAI conectados'
-                            : 'Agrega OPENAI_API_KEY en .env para activar OpenAI',
-                        style: {
-                            padding: '2px 7px',
-                            borderRadius: '999px',
-                            fontSize: '0.58rem',
-                            fontFamily: "'Orbitron', sans-serif",
-                            fontWeight: 800,
-                            border: openaiActive ? '1px solid #22ffa3' : '1px solid rgba(255,215,0,0.45)',
-                            background: openaiActive ? 'rgba(34,255,163,0.16)' : 'rgba(255,215,0,0.10)',
-                            color: openaiActive ? '#22ffa3' : '#ffd700'
-                        }
-                    },
-                    openaiActive ? 'OPENAI ON' : 'IA LOCAL'
-                ),
-                h(
-                    'button',
-                    {
-                        type: 'button',
-                        onClick: () => setFullBodyView((v) => !v),
-                        title: 'Alternar entre Mostrador y Cuerpo Entero 360°',
-                        style: {
-                            background: fullBodyView ? 'rgba(0,240,255,0.2)' : 'rgba(255,255,255,0.08)',
-                            border: fullBodyView ? '1px solid #00f0ff' : '1px solid rgba(255,255,255,0.2)',
-                            color: fullBodyView ? '#00f0ff' : '#ddd',
-                            borderRadius: '8px',
-                            padding: '2px 7px',
-                            fontSize: '0.62rem',
-                            fontFamily: "'Orbitron', sans-serif",
-                            fontWeight: 700,
-                            cursor: 'pointer'
-                        }
-                    },
-                    fullBodyView ? 'BARRA' : '360°'
-                ),
-                h(
-                    'button',
-                    {
-                        type: 'button',
-                        onClick: () => setShowTextInput((s) => !s),
-                        title: 'Mostrar u ocultar teclado opcional',
-                        style: {
-                            background: 'rgba(255,255,255,0.08)',
-                            border: '1px solid rgba(255,255,255,0.2)',
-                            color: '#ddd',
-                            borderRadius: '8px',
-                            padding: '2px 7px',
-                            fontSize: '0.72rem',
-                            cursor: 'pointer'
-                        }
-                    },
-                    h('i', { className: 'bi bi-keyboard' })
-                ),
-                h(
-                    'button',
-                    {
-                        type: 'button',
-                        onClick: () => setIsOpen(false),
-                        title: 'Minimizar kiosco',
-                        style: {
-                            background: 'transparent',
-                            border: 'none',
-                            color: '#fff',
-                            fontSize: '1.05rem',
-                            cursor: 'pointer',
-                            padding: '0 4px'
-                        }
-                    },
-                    '✕'
-                )
-            )
-        ),
-
-        // CUERPO CENTRAL: o Pantalla QR Verde ("¡Escaneá y pagá!") o Escena 3D del Mostrador + Ticket Inferior
-        qrMode
-            ? h(KioskQrOverlay, {
-                  total: qrMode.total,
-                  qrUrl: qrMode.qrUrl,
-                  onConfirmPaid: () => sendUtteranceToBrain('Listo, confirmar compra'),
-                  onRequestDelivery: () => sendUtteranceToBrain('Quiero envío a domicilio'),
-                  onCancelQr: () => {
-                      setQrMode(null);
-                      sendUtteranceToBrain('Seguir comprando');
-                  }
-              })
-            : h(
-                  React.Fragment,
-                  null,
-                  // 1. VENTANA 3D DEL MOSTRADOR + SUBTÍTULOS FLOTANTES EN VIVO (IGUAL AL VIDEO)
-                  h(
-                      'div',
-                      { style: { flex: 1, position: 'relative', minHeight: '275px', overflow: 'hidden' } },
-                      h(Kiosk3DStage, {
-                          avatarState,
-                          audioLevel,
-                          lastGestureSignal: gestureSignal,
-                          fullBodyView,
-                          onStageTap: toggleMicrophone
-                      }),
-
-                      // Subtítulo de lo que dice el cliente arriba
-                      userSubtitle
-                          ? h(
-                                'div',
-                                {
-                                    style: {
-                                        position: 'absolute',
-                                        top: '10px',
-                                        left: '12px',
-                                        right: '12px',
-                                        textAlign: 'center',
-                                        pointerEvents: 'none'
-                                    }
-                                },
-                                h(
-                                    'span',
-                                    {
-                                        style: {
-                                            display: 'inline-block',
-                                            padding: '4px 12px',
-                                            borderRadius: '999px',
-                                            background: 'rgba(0, 20, 28, 0.78)',
-                                            border: '1px solid rgba(0, 240, 255, 0.6)',
-                                            color: '#8ff7ff',
-                                            fontFamily: "'Rajdhani', sans-serif",
-                                            fontWeight: 700,
-                                            fontSize: '0.96rem'
-                                        }
-                                    },
-                                    `“${userSubtitle}”`
-                                )
-                            )
-                          : null,
-
-                      // Subtítulo vivo de Rafa (estilo subtítulo cinematográfico limpio sobre el mostrador)
-                      assistantSubtitle
-                          ? h(
-                                'div',
-                                {
-                                    style: {
-                                        position: 'absolute',
-                                        bottom: '50px',
-                                        left: '12px',
-                                        right: '12px',
-                                        textAlign: 'center',
-                                        pointerEvents: 'none'
-                                    }
-                                },
-                                h(
-                                    'span',
-                                    {
-                                        style: {
-                                            display: 'inline-block',
-                                            padding: '6px 12px',
-                                            borderRadius: '12px',
-                                            background: 'rgba(0, 0, 0, 0.68)',
-                                            color: '#ffffff',
-                                            fontFamily: "'Rajdhani', sans-serif",
-                                            fontWeight: 800,
-                                            fontSize: '1.12rem',
-                                            lineHeight: 1.22,
-                                            textShadow: '0 2px 6px #000'
-                                        }
-                                    },
-                                    assistantSubtitle
-                                )
-                            )
-                          : null,
-
-                      // Botón flotante de Micrófono Manos Libres
-                      h(
-                          'button',
-                          {
-                              type: 'button',
-                              onClick: toggleMicrophone,
-                              style: {
-                                  position: 'absolute',
-                                  bottom: '10px',
-                                  left: '50%',
-                                  transform: 'translateX(-50%)',
-                                  borderRadius: '999px',
-                                  padding: '7px 18px',
-                                  border:
-                                      avatarState === AVATAR_STATES.LISTENING
-                                          ? '2px solid #00f0ff'
-                                          : '2px solid #ffd700',
-                                  background:
-                                      avatarState === AVATAR_STATES.LISTENING
-                                          ? 'rgba(0, 195, 255, 0.28)'
-                                          : 'rgba(6, 32, 18, 0.88)',
-                                  color: '#fff',
-                                  boxShadow:
-                                      avatarState === AVATAR_STATES.LISTENING
-                                          ? '0 0 18px rgba(0,240,255,0.65)'
-                                          : '0 4px 14px rgba(0,0,0,0.6)',
-                                  fontFamily: "'Orbitron', sans-serif",
-                                  fontSize: '0.72rem',
-                                  fontWeight: 800,
-                                  cursor: 'pointer',
-                                  whiteSpace: 'nowrap'
-                              }
-                          },
-                          h('i', {
-                              className:
-                                  avatarState === AVATAR_STATES.LISTENING
-                                      ? 'bi bi-soundwave me-2'
-                                      : 'bi bi-mic-fill me-2',
-                              style: { color: avatarState === AVATAR_STATES.LISTENING ? '#00f0ff' : '#ffd700' }
-                          }),
-                          avatarState === AVATAR_STATES.LISTENING ? 'ESCUCHÁNDOTE...' : 'HABLAME AQUÍ'
-                      )
-                  ),
-
-                  // 2. TICKET DE CARRITO DEBAJO DEL MOSTRADOR (IDÉNTICO AL DISEÑO DEL KIOSCO DEL VIDEO)
-                  h(
-                      'div',
+                'button',
+                {
+                    type: 'button',
+                    onClick: () => setShowTextInput((s) => !s),
+                    title: 'Escribir al asistente',
+                    style: {
+                        padding: '3px 9px',
+                        borderRadius: '999px',
+                        border: '1px solid rgba(255,255,255,0.2)',
+                        background: 'rgba(2, 16, 14, 0.55)',
+                        color: '#cbd5e1',
+                        fontSize: '0.72rem',
+                        cursor: 'pointer'
+                    }
+                },
+                h('i', { className: 'bi bi-keyboard' })
+            ),
+            groupedTicketItems.length > 0
+                ? h(
+                      'button',
                       {
+                          type: 'button',
+                          onClick: () => sendUtteranceToBrain('¿Y cómo pago?'),
                           style: {
-                              background: '#f7f9f7',
-                              color: '#14261c',
-                              padding: '10px 14px 12px',
-                              borderTop: '3px solid #ffd700'
+                              padding: '3px 10px',
+                              borderRadius: '999px',
+                              border: '1px solid rgba(250, 204, 21, 0.55)',
+                              background: 'rgba(20, 16, 2, 0.6)',
+                              color: '#fde047',
+                              fontFamily: "'Orbitron', sans-serif",
+                              fontSize: '0.62rem',
+                              fontWeight: 800,
+                              cursor: 'pointer'
                           }
                       },
-                      groupedTicketItems.length === 0
-                          ? h(
-                                'div',
-                                {
-                                    style: {
-                                        textAlign: 'center',
-                                        color: '#6c7a72',
-                                        fontFamily: "'Rajdhani', sans-serif",
-                                        fontWeight: 700,
-                                        fontSize: '1.02rem',
-                                        padding: '8px 0'
-                                    }
-                                },
-                                'El carrito está vacío · Pedime por voz tu batido o shot'
-                            )
-                          : h(
-                                'div',
-                                {
-                                    style: {
-                                        maxHeight: '78px',
-                                        overflowY: 'auto',
-                                        marginBottom: '8px',
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        gap: '4px'
-                                    }
-                                },
-                                groupedTicketItems.map((item) =>
-                                    h(
-                                        'div',
-                                        {
-                                            key: item.nombre,
-                                            style: {
-                                                display: 'flex',
-                                                justifyContent: 'space-between',
-                                                alignItems: 'center',
-                                                fontSize: '0.94rem',
-                                                fontFamily: "'Rajdhani', sans-serif",
-                                                fontWeight: 700,
-                                                borderBottom: '1px dashed #d5ded8',
-                                                paddingBottom: '2px'
-                                            }
-                                        },
-                                        h('span', null, `🥤 ${item.cantidad > 1 ? item.cantidad + 'x ' : ''}${item.nombre}`),
-                                        h('span', { style: { fontWeight: 800, color: '#0b5d34' } }, formatearCLP(item.subtotal))
-                                    )
-                                )
-                            ),
-
-                      h(
-                          'div',
-                          {
-                              style: {
-                                  display: 'flex',
-                                  justifyContent: 'space-between',
-                                  alignItems: 'center',
-                                  paddingTop: '4px'
-                              }
-                          },
-                          h(
-                              'div',
-                              null,
-                              h(
-                                  'span',
-                                  {
-                                      style: {
-                                          fontFamily: "'Orbitron', sans-serif",
-                                          fontSize: '0.72rem',
-                                          fontWeight: 800,
-                                          color: '#52635a',
-                                          marginRight: '8px'
-                                      }
-                                  },
-                                  'TOTAL'
-                              ),
-                              h(
-                                  'span',
-                                  {
-                                      style: {
-                                          fontFamily: "'Orbitron', sans-serif",
-                                          fontSize: '1.18rem',
-                                          fontWeight: 900,
-                                          color: '#083d22'
-                                      }
-                                  },
-                                  formatearCLP(totalCarrito)
-                              )
-                          ),
-                          groupedTicketItems.length > 0
-                              ? h(
-                                    'button',
-                                    {
-                                        type: 'button',
-                                        onClick: () => sendUtteranceToBrain('¿Y cómo pago?'),
-                                        style: {
-                                            borderRadius: '10px',
-                                            padding: '6px 13px',
-                                            border: 'none',
-                                            background: '#0d8a50',
-                                            color: '#fff',
-                                            fontFamily: "'Orbitron', sans-serif",
-                                            fontSize: '0.72rem',
-                                            fontWeight: 800,
-                                            cursor: 'pointer'
-                                        }
-                                    },
-                                    'PAGAR CON QR'
-                                )
-                              : null
-                      )
+                      `PAGAR (${formatearCLP(totalCarrito)})`
                   )
-              ),
+                : null
+        ),
 
-        // Teclado opcional plegable (solo si alguien está sin micrófono)
+        // Subtítulo limpio solo cuando está activo o respondiendo
+        (isActiveVoice || userSubtitle || assistantSubtitle) && (userSubtitle || assistantSubtitle)
+            ? h(
+                  'div',
+                  {
+                      style: {
+                          maxWidth: '520px',
+                          textAlign: 'center',
+                          padding: '2px 10px',
+                          fontFamily: "'Rajdhani', sans-serif",
+                          fontSize: '0.95rem',
+                          fontWeight: 700,
+                          color: '#e2e8f0',
+                          textShadow: '0 2px 8px #000'
+                      }
+                  },
+                  userSubtitle
+                      ? h(
+                            'span',
+                            { style: { color: '#7df9ff', marginRight: '8px', fontSize: '0.85rem' } },
+                            `Tú: “${userSubtitle}”`
+                        )
+                      : null,
+                  assistantSubtitle ? h('span', null, assistantSubtitle) : null
+              )
+            : null,
+
+        // Input de texto opcional
         showTextInput
             ? h(
                   'form',
@@ -1940,24 +1161,23 @@ function RaicesKioskAssistantApp() {
                       style: {
                           display: 'flex',
                           gap: '6px',
-                          padding: '8px 10px',
-                          background: '#06150d',
-                          borderTop: '1px solid rgba(255,215,0,0.25)'
+                          width: 'min(92vw, 420px)',
+                          marginTop: '2px'
                       }
                   },
                   h('input', {
                       type: 'text',
                       value: inputText,
                       onChange: (e) => setInputText(e.target.value),
-                      placeholder: 'Escribile a GM Guardián de Raíces...',
+                      placeholder: 'Pregúntale al asistente RAÍCES...',
                       style: {
                           flex: 1,
-                          borderRadius: '8px',
-                          border: '1px solid rgba(255,215,0,0.4)',
-                          background: 'rgba(255,255,255,0.08)',
+                          borderRadius: '999px',
+                          border: '1px solid rgba(0, 240, 255, 0.45)',
+                          background: 'rgba(4, 20, 18, 0.88)',
                           color: '#fff',
-                          padding: '6px 10px',
-                          fontSize: '0.88rem',
+                          padding: '5px 14px',
+                          fontSize: '0.84rem',
                           outline: 'none'
                       }
                   }),
@@ -1966,25 +1186,70 @@ function RaicesKioskAssistantApp() {
                       {
                           type: 'submit',
                           style: {
-                              borderRadius: '8px',
+                              borderRadius: '999px',
                               border: 'none',
-                              background: '#ffd700',
-                              color: '#042614',
+                              padding: '5px 14px',
+                              background: '#00f0ff',
+                              color: '#021614',
+                              fontFamily: "'Orbitron', sans-serif",
                               fontWeight: 800,
-                              padding: '0 12px',
+                              fontSize: '0.72rem',
                               cursor: 'pointer'
                           }
                       },
-                      h('i', { className: 'bi bi-send-fill' })
+                      'ENVIAR'
+                  )
+              )
+            : null,
+
+        // Modal limpio solo cuando pide pagar por QR
+        qrMode
+            ? h(
+                  'div',
+                  {
+                      style: {
+                          position: 'fixed',
+                          inset: 0,
+                          zIndex: 99998,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          background: 'rgba(0, 0, 0, 0.78)',
+                          backdropFilter: 'blur(6px)',
+                          padding: '16px'
+                      },
+                      onClick: () => setQrMode(null)
+                  },
+                  h(
+                      'div',
+                      {
+                          style: {
+                              width: 'min(360px, 94vw)',
+                              borderRadius: '20px',
+                              overflow: 'hidden',
+                              border: '2px solid #22ffa3',
+                              boxShadow: '0 20px 60px rgba(0,0,0,0.9)'
+                          },
+                          onClick: (ev) => ev.stopPropagation()
+                      },
+                      h(KioskQrOverlay, {
+                          total: qrMode.total,
+                          qrUrl: qrMode.qrUrl,
+                          onConfirmPaid: () => sendUtteranceToBrain('Listo, confirmar compra'),
+                          onRequestDelivery: () => sendUtteranceToBrain('Quiero envío a domicilio'),
+                          onCancelQr: () => {
+                              setQrMode(null);
+                              sendUtteranceToBrain('Seguir comprando');
+                          }
+                      })
                   )
               )
             : null
     );
 }
 
-(function mountRaicesKiosk3D() {
-    const host = document.getElementById('raices-assistant-3d-root');
-    if (!host) return;
-    const root = createRoot(host);
-    root.render(h(RaicesKioskAssistantApp));
-})();
+// Montar la Luz Slim Siri encima del título RAÍCES
+const rootEl = document.getElementById('raices-assistant-3d-root');
+if (rootEl) {
+    createRoot(rootEl).render(h(RaicesKioskAssistantApp));
+}

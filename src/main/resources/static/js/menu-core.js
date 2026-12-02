@@ -1021,9 +1021,27 @@ function renderCatalogo() {
         var fb = "this.src='https://images.unsplash.com/photo-1610970881699-44a5587cabec?w=400&auto=format&fit=crop&q=80'";
         var V = FC[String(p.categoria).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').indexOf('xotic') > -1 ? 2 : i % 2],
             fl = { b: '<div class="cfl">' + leafHtml(V.b) + '</div>', f: '<div class="cfl fg">' + leafHtml(V.f) + '</div>', k: '<div class="cfl" style="opacity:.42">' + leafHtml(V.k) + '</div>' };
+        var custom3dUrl = (p.modelo3d && String(p.modelo3d).trim() !== '') ? String(p.modelo3d).trim() : '';
+        var holoKey = (v === '500 mls')
+            ? (window.RaicesCatalogHolo3D
+                ? window.RaicesCatalogHolo3D.detectKey(p.nombre, p.categoria)
+                : (function(n) {
+                    return (n.includes('dark') && n.includes('detox')) || n.includes('black') ? 'black'
+                        : n.includes('purple') ? 'purple'
+                        : (n.includes('dark') || n.includes('defence') || n.includes('defense') || n.includes('matcha')) ? 'dark_defence'
+                        : n.includes('desparasit') ? 'desparasitante'
+                        : n.includes('cardio') ? 'cardio'
+                        : n.includes('gainer') ? 'gainer'
+                        : n.includes('quelante') ? 'quelante'
+                        : n.includes('detox') ? 'detox' : null;
+                })(normalizarStr(p.nombre)))
+            : null;
+        var imgZonaHtml = (custom3dUrl || holoKey)
+            ? '<div class="raices-holo-slot" data-holo-key="' + (holoKey || '') + '" data-holo-url="' + esc(custom3dUrl) + '" data-holo-id="' + Number(p.id) + '" data-holo-nombre="' + esc(p.nombre) + '" data-holo-precio="' + esc(money(p.precio)) + '" data-holo-desc="' + esc(p.descripcion) + '" style="width:100%;height:100%;position:relative;"></div>'
+            : '<img src="' + esc(p.imagen || 'batido-verde.png') + '" alt="' + esc(p.nombre) + '" class="img-batido" loading="lazy" onerror="' + fb + '">';
         return '<div class="reveal" style="--i:' + i + '"><div class="card-escena" onclick="this.classList.toggle(\'flipped\')"><div class="card-flipper">' +
         '<div class="card-front spot rim">' + fl.b + '<div><div class="flex justify-end items-center mb-2"><span class="text-xs text-slate-400">500 ml</span></div><h3 class="font-cinzel text-xl font-bold">' + esc(p.nombre) + '</h3></div>' +
-        '<div class="img-zona"><img src="' + esc(p.imagen || 'batido-verde.png') + '" alt="' + esc(p.nombre) + '" class="img-batido" loading="lazy" onerror="' + fb + '"></div>' +
+        '<div class="img-zona">' + imgZonaHtml + '</div>' +
         '<div class="cfoot flex justify-between items-center"><div><span class="text-xs text-slate-400 block">Precio</span><span class="font-cinzel text-2xl font-bold text-yellow-400">' + money(p.precio) + '</span></div>' +
         '<button class="btn btn-leaf px-5 py-3" onclick="event.stopPropagation();agregarAlCarrito(' + Number(p.id) + ')"><i class="bi bi-plus-lg"></i>Agregar</button></div>' + fl.f + '</div>' +
         '<div class="card-back">' + fl.k + '<div class="relative z-10 flex items-center justify-between gap-2 mb-3 shrink-0"><h4 class="font-cinzel text-lg font-bold text-emerald-300">' + esc(p.nombre) + '</h4><span class="text-[11px] text-emerald-300/80 whitespace-nowrap"><i class="bi bi-arrow-repeat me-1"></i>Voltear</span></div>' +
@@ -1033,6 +1051,10 @@ function renderCatalogo() {
         '</div></div></div>';
     }).join('');
     observeReveals();
+    window.__RAICES_HOLO_ADD__ = function(id) { agregarAlCarrito(Number(id)); };
+    if (window.RaicesCatalogHolo3D) {
+        window.RaicesCatalogHolo3D.mountAll();
+    }
 }
 function agregarAlCarrito(id) {
     var prod = productos.find(function(p) { return p.id === id; });

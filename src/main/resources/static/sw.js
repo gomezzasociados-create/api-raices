@@ -1,5 +1,5 @@
 // sw.js - Service Worker Express Ultra-Rápido para RAÍCES
-const CACHE_NAME = 'raices-express-v17';
+const CACHE_NAME = 'raices-express-v19';
 
 const PRECACHE_ASSETS = [
     '/',

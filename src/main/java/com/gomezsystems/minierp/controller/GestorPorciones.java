@@ -111,6 +111,7 @@ public class GestorPorciones {
                     if (insumo.getMargenPorcentaje() != null) existente.setMargenPorcentaje(insumo.getMargenPorcentaje());
                     if (insumo.getDescuento() != null) existente.setDescuento(insumo.getDescuento());
                     if (insumo.getImagen() != null && !insumo.getImagen().isBlank()) existente.setImagen(insumo.getImagen().trim());
+                    if (insumo.getModelo3d() != null) existente.setModelo3d(insumo.getModelo3d().trim());
                     insumoRepository.save(existente);
                     sincronizarProductoArmaTuBatido(existente);
                     sincronizarStockVasosConProductos(existente);
@@ -149,6 +150,17 @@ public class GestorPorciones {
                 sincronizarProductoArmaTuBatido(ins);
             }
             return ResponseEntity.ok("Imagen de insumo actualizada exitosamente");
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @PutMapping("/{id}/modelo3d")
+    public ResponseEntity<String> actualizarModelo3dInsumo(@PathVariable Long id, @RequestBody Map<String, String> body) {
+        String nuevoModelo = body.get("modelo3d");
+        return insumoRepository.findById(id).map(ins -> {
+            ins.setModelo3d(nuevoModelo != null ? nuevoModelo.trim() : "");
+            insumoRepository.save(ins);
+            sincronizarProductoArmaTuBatido(ins);
+            return ResponseEntity.ok("Modelo 3D de insumo actualizado exitosamente");
         }).orElse(ResponseEntity.notFound().build());
     }
 
