@@ -590,8 +590,19 @@ export function openFloatingHoloModal({ key, modelUrl = '', nombre, precioTexto 
         'border:none;box-shadow:none;pointer-events:auto;';
     overlay.appendChild(stageBox);
 
+    const accentHex = (HOLO_MODELS[key] && HOLO_MODELS[key].accent)
+        ? '#' + HOLO_MODELS[key].accent.toString(16).padStart(6, '0')
+        : '#00f0ff';
+
+    const neonBacklight = document.createElement('div');
+    neonBacklight.style.cssText =
+        'position:absolute;inset:8% 12%;border-radius:50%;pointer-events:none;z-index:0;' +
+        `background:radial-gradient(circle at 50% 48%, rgba(0,240,255,0.48) 0%, ${accentHex}44 38%, rgba(0,255,170,0.16) 62%, transparent 76%);` +
+        'filter:blur(22px);box-shadow:0 0 60px rgba(0,240,255,0.45), 0 0 110px rgba(0,255,170,0.22);';
+    stageBox.appendChild(neonBacklight);
+
     const canvas = document.createElement('canvas');
-    canvas.style.cssText = 'width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;background:transparent;';
+    canvas.style.cssText = 'width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;background:transparent;position:relative;z-index:1;';
     stageBox.appendChild(canvas);
 
     const divider = document.createElement('div');
@@ -629,8 +640,9 @@ export function openFloatingHoloModal({ key, modelUrl = '', nombre, precioTexto 
         const descEl = document.createElement('p');
         descEl.innerHTML = descripcion;
         descEl.style.cssText =
-            'margin:0;max-height:110px;overflow-y:auto;padding:0 6px;color:#d1fae5;' +
-            'font-size:clamp(0.9rem, 2.2vw, 1.02rem);line-height:1.45;text-shadow:0 2px 8px rgba(0,0,0,0.85);';
+            'margin:0;max-height:130px;overflow-y:auto;padding:0 8px;color:#ffffff;font-weight:700;' +
+            'font-size:clamp(1.02rem, 2.8vw, 1.15rem);line-height:1.5;letter-spacing:0.2px;' +
+            'text-shadow:0 2px 10px rgba(0,0,0,0.95), 0 0 6px rgba(0,0,0,0.85);';
         infoWrap.appendChild(descEl);
     }
 
