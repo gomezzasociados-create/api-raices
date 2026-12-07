@@ -14,14 +14,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
-    <link rel="preconnect" href="https://res.cloudinary.com">
     <link rel="dns-prefetch" href="https://fonts.googleapis.com">
     <link rel="dns-prefetch" href="https://fonts.gstatic.com">
     <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
-    <link rel="dns-prefetch" href="https://res.cloudinary.com">
-
-    <!-- PRELOAD IMAGEN PRINCIPAL (OPTIMIZADA) -->
-    <link rel="preload" as="image" href="puerta-magica.jpg">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
@@ -50,10 +45,8 @@
         body {
             font-family: 'Rajdhani', sans-serif;
             background-color: var(--v-profundo);
-            background-image:
-                linear-gradient(rgba(1, 10, 5, 0.2), rgba(1, 10, 5, 0.5)),
-                url('https://res.cloudinary.com/doi0o3hlr/image/upload/q_auto,f_auto,w_1000/v1774759858/Gemini_Generated_Image_2ocvdw2ocvdw2ocv_ixqdsz.png');
-            background-size: cover; background-position: center; background-attachment: fixed;
+            background-image: radial-gradient(circle at 50% 20%, rgba(0, 60, 35, 0.55) 0%, rgba(1, 18, 10, 0.96) 75%);
+            background-attachment: fixed;
             color: #fff; min-height: 100vh; margin: 0; overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
         }
@@ -67,9 +60,8 @@
 
         .fondo-puerta-viva {
             position: absolute; top: -5%; left: -5%; width: 110%; height: 110%;
-            background-color: #050505;
-            background-image: linear-gradient(rgba(1, 18, 10, 0.2), rgba(1, 18, 10, 0.6)), url('puerta-magica.jpg');
-            background-size: cover; background-position: center;
+            background-color: #020c07;
+            background-image: radial-gradient(circle at center, rgba(0, 240, 255, 0.14) 0%, rgba(1, 18, 10, 0.92) 55%, #010804 100%);
             z-index: 1;
             animation: respiracionMagica 6s infinite alternate ease-in-out;
             transition: transform 1.5s cubic-bezier(0.5, 0, 0.2, 1), filter 1.5s ease-in;
@@ -811,7 +803,7 @@
 
         .carrito-bar { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: 95%; max-width: 400px; background: rgba(10, 5, 2, 0.98); border: 2px solid var(--bio-oro); padding: 12px 20px; border-radius: 12px; display: none; justify-content: space-between; align-items: center; box-shadow: 0 15px 40px rgba(0,0,0,0.9); z-index: 1000; cursor: pointer;}
 
-        .modal-content { background: #0a0502; background-image: url('https://www.transparenttextures.com/patterns/wood-burn-pattern.png'); border: 2px solid var(--bio-oro); border-radius: 15px; color: white; }
+        .modal-content { background: linear-gradient(180deg, #0d0804 0%, #04100a 100%); border: 2px solid var(--bio-oro); border-radius: 15px; color: white; }
 
         .input-bio { background: rgba(5, 2, 0, 0.8); border: 1px solid var(--bio-oro); color: #fff; font-family: 'Rajdhani', sans-serif; font-size: 1.1rem; border-radius: 8px; padding: 10px 15px; width: 100%; margin-bottom: 15px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.8); transition: all 0.3s ease; }
         .input-bio:focus { outline: none; border-color: var(--bio-aqua); box-shadow: 0 0 10px rgba(0, 240, 255, 0.3), inset 0 2px 5px rgba(0,0,0,0.8); }
@@ -1034,7 +1026,6 @@
 
         .modal-ampliado-content {
             background: linear-gradient(180deg, #180d05 0%, #08120e 100%) !important;
-            background-image: url('https://www.transparenttextures.com/patterns/wood-burn-pattern.png'), linear-gradient(180deg, rgba(24, 13, 5, 0.98) 0%, rgba(8, 18, 14, 0.98) 100%) !important;
             border: 2px solid var(--bio-oro) !important;
             border-radius: 20px !important;
             color: white !important;
@@ -1060,15 +1051,7 @@
         }
 
         .enredadera-ampliada {
-            position: absolute;
-            top: -6px; left: -6px; right: -6px; bottom: -6px;
-            background-image: url('lianas-limpias.png');
-            background-size: 100% 100%;
-            background-position: center;
-            background-repeat: no-repeat;
-            pointer-events: none;
-            z-index: 12;
-            opacity: 0.55;
+            display: none;
         }
 
         .btn-cerrar-ampliado {
@@ -1336,7 +1319,7 @@
 </head>
 <body>
 
-<video id="video-fondo-catalogo" class="video-fondo-catalogo" preload="none" loop muted playsinline poster="https://res.cloudinary.com/doi0o3hlr/image/upload/q_auto,f_auto,w_1000/v1774759858/Gemini_Generated_Image_2ocvdw2ocvdw2ocv_ixqdsz.png">
+<video id="video-fondo-catalogo" class="video-fondo-catalogo" preload="none" loop muted playsinline>
     <source src="fondo-catalogo.mp4" type="video/mp4">
     <source src="/fondo-catalogo.mp4" type="video/mp4">
 </video>
@@ -1644,8 +1627,8 @@
     // MOTOR DE CARGA EXPRESS INSTANTÁNEA (SWR + PRE-WARM CACHE)
     // ==========================================
     let productosRaw = []; let carrito = []; let filtroActual = '500 mls'; let simboloActual = '$'; let modalCarritoCliente; let modalDetalleAmpliado; let globalInsumosArmado = [];
-    const FALLBACK_SMOOTHIE_IMG = 'https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=crop&w=350&q=80';
-    const LOCAL_FALLBACK_IMG = 'default-batido.png';
+    const FALLBACK_SMOOTHIE_IMG = '';
+    const LOCAL_FALLBACK_IMG = '';
     let categoriaBadgesConfig = [];
 
     const CACHE_EXPRESS_PRODS = 'raices_express_prods_';
@@ -1911,7 +1894,6 @@
         let htmlCards = '';
         lista.forEach(p => {
             let desc = (p.descripcion || "").replace(/\n/g, '<br>');
-            let img = (p.imagen && p.imagen.trim() !== '') ? p.imagen.trim() : FALLBACK_SMOOTHIE_IMG;
             const precioBase = Number(p.precio) || 0;
             const dto = (p.descuento && p.descuento > 0) ? Math.min(Math.round(p.descuento), 100) : 0;
             const tieneDto = dto > 0;
@@ -1930,7 +1912,6 @@
                        <div class="precio-prod">${simboloActual}${precioBase.toLocaleString('es-CL')}</div>
                    </div>`;
 
-            const esVideo = img && /\.(mp4|webm|mov|m4v|ogv)(\?.*)?$/i.test(img.trim());
             const custom3dUrl = (p.modelo3d && String(p.modelo3d).trim() !== '') ? String(p.modelo3d).trim() : '';
             const holoKey = (filtroActual === '500 mls' && window.RaicesCatalogHolo3D)
                 ? window.RaicesCatalogHolo3D.detectKey(p.nombre, p.categoria)
@@ -1951,9 +1932,7 @@
             const holoUrlEsc = custom3dUrl.replace(/"/g, '&quot;');
             const mediaTag = has3dModel
                 ? `<div class="raices-holo-slot" data-holo-key="${holoKey || ''}" data-holo-url="${holoUrlEsc}" data-holo-id="${p.id}" data-holo-nombre="${holoNombreEsc}" data-holo-precio="${holoPrecioTxt}" data-holo-desc="${holoDescEsc}" style="width:100%;height:100%;position:relative;"></div>`
-                : esVideo
-                ? `<video src="${img}" class="img-batido" autoplay loop muted playsinline style="object-fit:cover;"></video>`
-                : `<img src="${img}" class="img-batido" decoding="async" onerror="if(this.src!=='default-batido.png') this.src='default-batido.png';">`;
+                : `<div class="d-flex flex-column align-items-center justify-content-center w-100 h-100" style="background: radial-gradient(circle, rgba(0,240,255,0.08) 0%, rgba(1,18,10,0.85) 100%);"><i class="bi bi-cup-straw text-info" style="font-size: 3.2rem; opacity: 0.75; filter: drop-shadow(0 0 12px rgba(0,240,255,0.45));"></i></div>`;
 
             const tieneStock = (p.stock !== undefined && p.stock !== null && Number(p.stock) > 0);
             const esUltimas = tieneStock && Number(p.stock) <= 5;
@@ -2064,67 +2043,9 @@
         renderizarArmaTuBatido(nodo);
     }
 
-    const CATALOGO_IMAGENES_INGREDIENTES = {
-        'pina': 'https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=crop&w=350&q=80',
-        'piña': 'https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=crop&w=350&q=80',
-        'aloe': 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=350&q=80',
-        'chia': 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=350&q=80',
-        'chía': 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=350&q=80',
-        'mucilago': 'https://images.unsplash.com/photo-1589135233689-d56128fa7cbf?auto=format&fit=crop&w=350&q=80',
-        'stevia': 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=350&q=80',
-        'betarraga': 'https://images.unsplash.com/photo-1593105544559-ecb03bf76f82?auto=format&fit=crop&w=350&q=80',
-        'remolacha': 'https://images.unsplash.com/photo-1593105544559-ecb03bf76f82?auto=format&fit=crop&w=350&q=80',
-        'manzana roja': 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=350&q=80',
-        'manzana verde': 'https://images.unsplash.com/photo-1619546813926-a78fa6372cd2?auto=format&fit=crop&w=350&q=80',
-        'manzana': 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=350&q=80',
-        'palta': 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=350&q=80',
-        'aguacate': 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=350&q=80',
-        'nuez': 'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=350&q=80',
-        'nueces': 'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=350&q=80',
-        'canela': 'https://images.unsplash.com/photo-1509358271058-acd22cc93898?auto=format&fit=crop&w=350&q=80',
-        'zanahoria': 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=350&q=80',
-        'calabaza': 'https://images.unsplash.com/photo-1508061253366-f7da158b6d46?auto=format&fit=crop&w=350&q=80',
-        'zapallo': 'https://images.unsplash.com/photo-1508061253366-f7da158b6d46?auto=format&fit=crop&w=350&q=80',
-        'coco': 'https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=350&q=80',
-        'linaza': 'https://images.unsplash.com/photo-1589135233689-d56128fa7cbf?auto=format&fit=crop&w=350&q=80',
-        'clavo': 'https://images.unsplash.com/photo-1599940824399-b87987ceb72a?auto=format&fit=crop&w=350&q=80',
-        'limon': 'https://images.unsplash.com/photo-1533082602674-463fb1674274?auto=format&fit=crop&w=350&q=80',
-        'limón': 'https://images.unsplash.com/photo-1533082602674-463fb1674274?auto=format&fit=crop&w=350&q=80',
-        'cilantro': 'https://images.unsplash.com/photo-1509358271058-acd22cc93898?auto=format&fit=crop&w=350&q=80',
-        'espirulina': 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=350&q=80',
-        'cereal': 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=350&q=80',
-        'avena': 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=350&q=80',
-        'mani': 'https://images.unsplash.com/photo-1568283096533-078a24930eb8?auto=format&fit=crop&w=350&q=80',
-        'maní': 'https://images.unsplash.com/photo-1568283096533-078a24930eb8?auto=format&fit=crop&w=350&q=80',
-        'maca': 'https://images.unsplash.com/photo-1597481499750-3e6b22637e12?auto=format&fit=crop&w=350&q=80',
-        'leche': 'https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=350&q=80',
-        'espinaca': 'https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=350&q=80',
-        'platano': 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=350&q=80',
-        'plátano': 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=350&q=80',
-        'banana': 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=350&q=80',
-        'frutilla': 'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=350&q=80',
-        'fresa': 'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=350&q=80',
-        'arandano': 'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?auto=format&fit=crop&w=350&q=80',
-        'arándano': 'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?auto=format&fit=crop&w=350&q=80',
-        'jengibre': 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=350&q=80',
-        'curcuma': 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=350&q=80',
-        'cúrcuma': 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=350&q=80',
-        'miel': 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=350&q=80',
-        'proteina': 'https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=350&q=80',
-        'proteína': 'https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=350&q=80',
-        'whey': 'https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=350&q=80'
-    };
-
-    function obtenerImagenIngrediente(ins) {
-        if (ins.imagen && ins.imagen.trim() !== '') return ins.imagen.trim();
-        const nomLimpio = normalizarStr(ins.nombre || '');
-        const prodMatch = (productosRaw || []).find(p => p.imagen && p.imagen.trim() !== '' && (normalizarStr(p.nombre).includes(nomLimpio) || nomLimpio.includes(normalizarStr(p.nombre))));
-        if (prodMatch && prodMatch.imagen) return prodMatch.imagen;
-
-        for (const [clave, url] of Object.entries(CATALOGO_IMAGENES_INGREDIENTES)) {
-            if (nomLimpio.includes(clave)) return url;
-        }
-        return FALLBACK_SMOOTHIE_IMG;
+    // Imágenes 2D externas deshabilitadas para máxima velocidad; solo se renderizan modelos 3D o placeholders ligeros.
+    function obtenerImagenIngrediente() {
+        return '';
     }
 
     async function renderizarArmaTuBatido(nodo) {
@@ -2353,16 +2274,13 @@
             const titlePlus = esAgotado ? 'Agotado en Bodega' : (cantPorc >= porcionesDisponibles ? 'Máximo stock alcanzado' : 'Añadir porción');
             let btnPlus = `<button id="btn-plus-${idInsClean}" class="btn ${classPlus} fw-bold px-2 py-1 shadow-sm" style="border-radius: 8px; min-width: 36px; min-height: 36px;" ${disPlus} onclick="modificarPorcionInsumo('${idInsClean}', 1, ${precioFinalPorc}, '${nombreEscape}', ${porcionesDisponibles}, ${sizePorcion})" title="${titlePlus}">+</button>`;
 
-            const esVideoIng = imgUrl && /\.(mp4|webm|mov|m4v|ogv)(\?.*)?$/i.test(imgUrl.trim());
             const insModelo3d = (ins.modelo3d && String(ins.modelo3d).trim() !== '') ? String(ins.modelo3d).trim() : '';
             const ingHoloPrecio = `${simboloActual}${precioFinalPorc.toLocaleString('es-CL')} / ${porcTexto}`;
             const ingNombreEsc = String(ins.nombre || '').replace(/"/g, '&quot;');
             const ingDescEsc = String(obtenerFichaTecnicaIngrediente(ins.nombre) || '').replace(/"/g, '&quot;');
             const mediaIngTag = insModelo3d
                 ? `<div class="raices-holo-slot" data-holo-key="" data-holo-url="${insModelo3d.replace(/"/g, '&quot;')}" data-holo-id="" data-holo-nombre="${ingNombreEsc}" data-holo-precio="${ingHoloPrecio}" data-holo-desc="${ingDescEsc}" style="width:100%;height:100%;position:relative;"></div>`
-                : esVideoIng
-                ? `<video src="${imgUrl}" autoplay loop muted playsinline class="w-100 h-100" style="object-fit: cover; ${esAgotado ? 'filter: grayscale(80%) opacity(0.5);' : ''}"></video>`
-                : `<img src="${imgUrl}" alt="${ins.nombre}" decoding="async" class="w-100 h-100" style="object-fit: cover; ${esAgotado ? 'filter: grayscale(80%) opacity(0.5);' : ''}" onerror="if(this.src!=='default-batido.png') this.src='default-batido.png';">`;
+                : `<div class="d-flex align-items-center justify-content-center w-100 h-100" style="background: radial-gradient(circle, rgba(255,215,0,0.08) 0%, rgba(1,18,10,0.9) 100%); ${esAgotado ? 'opacity:0.45;' : ''}"><i class="bi bi-flower1 text-warning" style="font-size: 2.6rem; opacity: 0.8; filter: drop-shadow(0 0 10px rgba(255,215,0,0.4));"></i></div>`;
 
             let precioHtml = (dtoPorc > 0)
                 ? `<div class="mb-2 font-orbitron">
@@ -2589,7 +2507,6 @@
         if (!p) return;
 
         let desc = (p.descripcion || "Bio-fórmula natural y energizante preparada al momento para potenciar tu vitalidad celular.").replace(/\n/g, '<br>');
-        let img = (p.imagen && p.imagen.trim() !== '') ? p.imagen.trim() : FALLBACK_SMOOTHIE_IMG;
         const precioBase = Number(p.precio) || 0;
         const dto = (p.descuento && p.descuento > 0) ? Math.min(Math.round(p.descuento), 100) : 0;
         const tieneDto = dto > 0;
@@ -2609,10 +2526,14 @@
                </div>`
             : `<div class="font-orbitron fw-bold fs-3 text-warning" style="text-shadow: 0 0 15px rgba(255,215,0,0.6);">${simboloActual}${precioBase.toLocaleString('es-CL')}</div>`;
 
-        const esVideo = img && /\.(mp4|webm|mov|m4v|ogv)(\?.*)?$/i.test(img.trim());
-        const mediaTag = esVideo
-            ? `<video src="${img}" class="img-ampliada" autoplay loop muted playsinline></video>`
-            : `<img src="${img}" class="img-ampliada" decoding="async" onerror="if(this.src!=='default-batido.png') this.src='default-batido.png';">`;
+        const custom3dUrl = (p.modelo3d && String(p.modelo3d).trim() !== '') ? String(p.modelo3d).trim() : '';
+        const holoKey = (window.RaicesCatalogHolo3D && typeof window.RaicesCatalogHolo3D.detectKey === 'function')
+            ? window.RaicesCatalogHolo3D.detectKey(p.nombre, p.categoria)
+            : null;
+        const has3dModel = Boolean(custom3dUrl || holoKey);
+        const mediaTag = has3dModel
+            ? `<div class="raices-holo-slot" data-holo-key="${holoKey || ''}" data-holo-url="${custom3dUrl.replace(/"/g, '&quot;')}" data-holo-id="${p.id}" data-holo-nombre="${String(p.nombre || '').replace(/"/g, '&quot;')}" data-holo-precio="${simboloActual}${precioFinal.toLocaleString('es-CL')}" data-holo-desc="${String(desc || '').replace(/"/g, '&quot;')}" style="width:100%;height:100%;min-height:220px;position:relative;"></div>`
+            : `<div class="d-flex align-items-center justify-content-center w-100 h-100" style="min-height:200px;background: radial-gradient(circle, rgba(0,240,255,0.08) 0%, rgba(1,18,10,0.85) 100%);"><i class="bi bi-cup-straw text-info" style="font-size: 4rem; opacity: 0.75; filter: drop-shadow(0 0 14px rgba(0,240,255,0.5));"></i></div>`;
 
 
         const htmlContent = `
@@ -2669,6 +2590,9 @@
         const contenedor = document.getElementById('contenido-detalle-ampliado');
         if (contenedor) {
             contenedor.innerHTML = htmlContent;
+            if (has3dModel && window.RaicesCatalogHolo3D) {
+                window.RaicesCatalogHolo3D.mountAll();
+            }
             if (modalDetalleAmpliado) modalDetalleAmpliado.show();
         }
     }
@@ -2708,10 +2632,10 @@
             badgeStock = `<span class="badge bg-success bg-opacity-75 font-orbitron"><i class="bi bi-check-circle me-1"></i>EN STOCK (${porcionesDisponibles} DISP)</span>`;
         }
 
-        const esVideoIng = imgUrl && /\.(mp4|webm|mov|m4v|ogv)(\?.*)?$/i.test(imgUrl.trim());
-        const mediaIngTag = esVideoIng
-            ? `<video src="${imgUrl}" autoplay loop muted playsinline class="img-ampliada" style="object-fit: contain; ${esAgotado ? 'filter: grayscale(80%) opacity(0.5);' : ''}"></video>`
-            : `<img src="${imgUrl}" alt="${ins.nombre}" decoding="async" class="img-ampliada" style="object-fit: contain; ${esAgotado ? 'filter: grayscale(80%) opacity(0.5);' : ''}" onerror="if(this.src!=='default-batido.png') this.src='default-batido.png';">`;
+        const insModelo3d = (ins.modelo3d && String(ins.modelo3d).trim() !== '') ? String(ins.modelo3d).trim() : '';
+        const mediaIngTag = insModelo3d
+            ? `<div class="raices-holo-slot" data-holo-key="" data-holo-url="${insModelo3d.replace(/"/g, '&quot;')}" data-holo-id="" data-holo-nombre="${String(ins.nombre || '').replace(/"/g, '&quot;')}" data-holo-precio="${simboloActual}${precioFinalPorc.toLocaleString('es-CL')} / ${porcTexto}" data-holo-desc="" style="width:100%;height:100%;min-height:200px;position:relative;"></div>`
+            : `<div class="d-flex align-items-center justify-content-center w-100 h-100" style="min-height:180px;background: radial-gradient(circle, rgba(255,215,0,0.08) 0%, rgba(1,18,10,0.9) 100%); ${esAgotado ? 'opacity:0.45;' : ''}"><i class="bi bi-flower1 text-warning" style="font-size: 3.5rem; opacity: 0.8; filter: drop-shadow(0 0 12px rgba(255,215,0,0.45));"></i></div>`;
 
         let precioHtmlInsumo = (dtoPorc > 0)
             ? `<div class="font-orbitron">
@@ -2798,6 +2722,9 @@
         const contenedor = document.getElementById('contenido-detalle-ampliado');
         if (contenedor) {
             contenedor.innerHTML = htmlContent;
+            if (insModelo3d && window.RaicesCatalogHolo3D) {
+                window.RaicesCatalogHolo3D.mountAll();
+            }
             if (modalDetalleAmpliado) modalDetalleAmpliado.show();
         }
     }
@@ -2885,14 +2812,10 @@
 
         let html = '';
         articulosBlogCache.forEach(art => {
-            const img = (art.imagen && art.imagen.trim() !== '') ? art.imagen.trim() : 'default-batido.png';
             const cat = art.categoria || 'Nutrición';
             const autor = art.autor || 'Equipo RAÍCES';
             const likes = art.likes || 0;
-            const esVideo = /\.(mp4|webm|mov)/i.test(img);
-            const mediaTag = esVideo
-                ? `<video src="${img}" autoplay loop muted playsinline></video>`
-                : `<img src="${img}" alt="${art.titulo}" decoding="async" onerror="this.src='default-batido.png'">`;
+            const mediaTag = `<div class="d-flex align-items-center justify-content-center w-100 h-100" style="background: radial-gradient(circle, rgba(0,240,255,0.12) 0%, rgba(1,18,10,0.92) 100%);"><i class="bi bi-journal-richtext text-info" style="font-size: 2.8rem; opacity: 0.75; filter: drop-shadow(0 0 10px rgba(0,240,255,0.4));"></i></div>`;
 
             html += `
                 <div class="col-12 col-md-6 col-lg-4 mb-3">
@@ -2938,11 +2861,7 @@
         const art = (articulosBlogCache || []).find(a => Number(a.id) === Number(id));
         if (!art) return;
 
-        const img = (art.imagen && art.imagen.trim() !== '') ? art.imagen.trim() : 'default-batido.png';
-        const esVideo = /\.(mp4|webm|mov)/i.test(img);
-        const mediaTag = esVideo
-            ? `<video src="${img}" class="img-blog-ampliada" autoplay loop muted playsinline></video>`
-            : `<img src="${img}" class="img-blog-ampliada" decoding="async" onerror="this.src='default-batido.png'">`;
+        const mediaTag = `<div class="d-flex align-items-center justify-content-center w-100 h-100" style="min-height: 160px; background: radial-gradient(circle, rgba(0,240,255,0.12) 0%, rgba(1,18,10,0.92) 100%);"><i class="bi bi-journal-richtext text-info" style="font-size: 3.5rem; opacity: 0.75; filter: drop-shadow(0 0 12px rgba(0,240,255,0.4));"></i></div>`;
 
         const contenidoFormateado = (art.contenido || art.resumen || '').replace(/\n/g, '<br><br>');
 
