@@ -79,6 +79,14 @@ function resolveFastUrl(url) {
     if (/PULPAS_CARDIO_3D\.glb/i.test(url)) return '/pulpas-cardio-3d.glb?v=1';
     if (/PULPAS_QUELANTES_3D\.glb/i.test(url)) return '/pulpas-quelantes-3d.glb?v=1';
     if (/PULPAS_GAINER_3D\.glb/i.test(url)) return '/pulpas-gainer-3d.glb?v=1';
+    if (/\/uploads\/media\/.*GAINER.*3D\.glb/i.test(url)) return '/gainer-3d.glb?v=4';
+    if (/\/uploads\/media\/.*(BLACK|DARK.?DETOX).*3D\.glb/i.test(url)) return '/black-3d.glb?v=3';
+    if (/\/uploads\/media\/.*(MATCHA|DARK.?DEFEN[CS]E|PRO.?BIOTA).*3D\.glb/i.test(url)) return '/dark-defence-3d.glb?v=3';
+    if (/\/uploads\/media\/.*PURPLE.*3D\.glb/i.test(url)) return '/purple-3d.glb?v=3';
+    if (/\/uploads\/media\/.*(DETOX|GREEN|ANTIOX).*3D\.glb/i.test(url)) return '/detox-3d.glb?v=4';
+    if (/\/uploads\/media\/.*QUELANTE.*3D\.glb/i.test(url)) return '/quelante-3d.glb?v=3';
+    if (/\/uploads\/media\/.*CARDIO.*3D\.glb/i.test(url)) return '/cardio-3d.glb?v=4';
+    if (/\/uploads\/media\/.*DESPARASIT.*3D\.glb/i.test(url)) return '/desparasitante-3d.glb?v=3';
     return url;
 }
 
@@ -128,12 +136,12 @@ export function detectCatalogHoloKey(nombre, categoria) {
     if (cat && !cat.includes('500') && !cat.includes('elixir')) return null;
     if ((nom.includes('dark') && nom.includes('detox')) || nom.includes('black')) return 'black';
     if (nom.includes('purple')) return 'purple';
-    if (nom.includes('dark') || nom.includes('defence') || nom.includes('defense') || nom.includes('matcha')) return 'dark_defence';
+    if (nom.includes('dark') || nom.includes('defence') || nom.includes('defense') || nom.includes('matcha') || nom.includes('pro-biota') || nom.includes('probiota')) return 'dark_defence';
     if (nom.includes('desparasit')) return 'desparasitante';
     if (nom.includes('cardio')) return 'cardio';
     if (nom.includes('gainer')) return 'gainer';
     if (nom.includes('quelante')) return 'quelante';
-    if (nom.includes('detox')) return 'detox';
+    if (nom.includes('detox') || nom.includes('antiox')) return 'detox';
     return null;
 }
 
@@ -474,8 +482,15 @@ function createHoloScene({ key, modelUrl = '', targetH = 1.18, maxFoot = 0.85, o
             userDragSpin = 0;
             cupPivot.rotation.y = 0;
         },
-        loadAndStart: (onReady) => {
+        loadAndStart: (onReady, onError) => {
+            const fallbackUrl = HOLO_MODELS[key] ? HOLO_MODELS[key].url : '';
             loadSharedGlb(resolvedUrl)
+                .catch((err) => {
+                    if (fallbackUrl && resolveFastUrl(resolvedUrl) !== fallbackUrl) {
+                        return loadSharedGlb(fallbackUrl);
+                    }
+                    throw err;
+                })
                 .then(({ root, size, center, triCount }) => {
                     if (disposed) return;
 
@@ -545,6 +560,7 @@ function createHoloScene({ key, modelUrl = '', targetH = 1.18, maxFoot = 0.85, o
                 })
                 .catch((err) => {
                     console.warn('[RAICES Holo3D] Error cargando', resolvedUrl, err);
+                    if (typeof onError === 'function') onError(err);
                 });
         },
         dispose: () => {
@@ -850,11 +866,18 @@ function mountHoloSlot(slotEl) {
         if (requested || !engine) return;
         requested = true;
         if (!document.body.contains(slotEl)) return;
-        engine.loadAndStart(() => {
-            canvas2d.style.display = 'block';
-            badge.style.display = 'inline-block';
-            if (loaderEl && loaderEl.parentNode) loaderEl.remove();
-        });
+        engine.loadAndStart(
+            () => {
+                canvas2d.style.display = 'block';
+                badge.style.display = 'inline-block';
+                if (loaderEl && loaderEl.parentNode) loaderEl.remove();
+            },
+            () => {
+                if (loaderEl && loaderEl.parentNode) {
+                    loaderEl.innerHTML = '<i class="bi bi-cup-straw text-info" style="font-size:2.6rem;opacity:0.75;"></i>';
+                }
+            }
+        );
     }
 
     if (typeof IntersectionObserver !== 'undefined') {
