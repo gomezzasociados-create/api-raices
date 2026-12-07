@@ -1,5 +1,5 @@
 // sw.js - Service Worker Express Ultra-Rápido para RAÍCES
-const CACHE_NAME = 'raices-express-v20';
+const CACHE_NAME = 'raices-express-v21';
 
 const PRECACHE_ASSETS = [
     '/',
@@ -7,13 +7,7 @@ const PRECACHE_ASSETS = [
     '/manifest-menu.json',
     '/js/menu-core.js?v=10',
     '/js/menu-3d.js?v=4',
-    'puerta-magica.jpg',
-    'lianas-limpias.png',
-    'default-batido.png',
-    'logo-app.png',
-    'https://cdn.tailwindcss.com/3.4.17',
-    'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css',
-    'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Anton&display=swap'
+    'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css'
 ];
 
 // Instalación: Pre-almacenar en caché del dispositivo los recursos críticos
@@ -75,13 +69,18 @@ self.addEventListener('fetch', (event) => {
         event.respondWith(
             caches.match(req).then((cachedResponse) => {
                 if (cachedResponse) {
-                    // Si está en caché, servirlo al instante (0ms)
-                    // y actualizar en segundo plano silenciosamente
-                    fetch(req).then((networkResponse) => {
-                        if (networkResponse && networkResponse.status === 200) {
-                            caches.open(CACHE_NAME).then((cache) => cache.put(req, networkResponse));
-                        }
-                    }).catch(() => {});
+                    // Modelos 3D (.glb/.gltf) y fuentes se sirven directo desde caché sin re-descargar en segundo plano
+                    const esModeloOFuente =
+                        url.pathname.endsWith('.glb') ||
+                        url.pathname.endsWith('.gltf') ||
+                        req.destination === 'font';
+                    if (!esModeloOFuente) {
+                        fetch(req).then((networkResponse) => {
+                            if (networkResponse && networkResponse.status === 200) {
+                                caches.open(CACHE_NAME).then((cache) => cache.put(req, networkResponse));
+                            }
+                        }).catch(() => {});
+                    }
                     return cachedResponse;
                 }
                 return fetch(req).then((networkResponse) => {
