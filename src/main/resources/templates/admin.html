@@ -9505,9 +9505,13 @@
 
     // OPTIMIZADOR AUTOMÁTICO DE MODELOS 3D (.GLB) EN EL NAVEGADOR ANTES DE SUBIR
     // Reduce texturas embebidas (2K/4K PNG -> 512px WebP) para que un .glb de 15-40MB baje a ~300-700KB y cargue en <1s
-    async function optimizarModelo3D(file, maxTexSize = 512, quality = 0.80) {
-        if (!file || !/\.glb$/i.test(file.name || '') || file.size <= 900 * 1024) {
+    async function optimizarModelo3D(file, maxTexSize = 512, quality = 0.78) {
+        if (!file || !/\.glb$/i.test(file.name || '') || file.size <= 500 * 1024) {
             return file;
+        }
+        if (file.size > 4 * 1024 * 1024) {
+            maxTexSize = 384;
+            quality = 0.72;
         }
         try {
             const buf = await file.arrayBuffer();

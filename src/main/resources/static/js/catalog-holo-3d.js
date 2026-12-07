@@ -148,7 +148,8 @@ function getSharedRenderer() {
             antialias: true,
             powerPreference: 'high-performance'
         });
-        sharedWebGLRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        const maxPr = window.innerWidth <= 768 ? 1 : 1.25;
+        sharedWebGLRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPr));
         sharedWebGLRenderer.outputColorSpace = THREE.SRGBColorSpace;
         sharedWebGLRenderer.toneMapping = THREE.ACESFilmicToneMapping;
         sharedWebGLRenderer.toneMappingExposure = 1.10;
@@ -390,10 +391,14 @@ function createHoloScene({ key, modelUrl = '', targetH = 1.18, maxFoot = 0.85, o
         realClipPlane.constant = scanY;
         holoClipPlane.constant = -scanY;
 
+        let holoModelRef = null;
         holoMaterials.forEach((m) => {
             m.opacity = Math.max(0, holoPhaseAlpha * 0.78);
             m.visible = m.opacity > 0.01;
         });
+        if (holoModelRef) {
+            holoModelRef.visible = holoPhaseAlpha > 0.01;
+        }
 
         outerRing.rotation.z += dt * (realReady ? 0.5 : 2.2);
         innerRing.rotation.z -= dt * (realReady ? 0.8 : 3.0);
@@ -513,32 +518,33 @@ function createHoloScene({ key, modelUrl = '', targetH = 1.18, maxFoot = 0.85, o
                         }
                     });
 
-                    const holoModel = root.clone();
-                    holoModel.scale.setScalar(normScale * 1.012);
-                    holoModel.position.set(
-                        -center.x * normScale * 1.012,
-                        -center.y * normScale * 1.012,
-                        -center.z * normScale * 1.012
-                    );
-                    const useWireframe = triCount < 60000;
-                    holoModel.traverse((obj) => {
-                        if (obj.isMesh) {
-                            const hMat = new THREE.MeshBasicMaterial({
-                                color: cfg.laser,
-                                wireframe: useWireframe,
-                                transparent: true,
-                                opacity: useWireframe ? 0.72 : 0.42,
-                                blending: THREE.AdditiveBlending,
-                                depthWrite: false,
-                                clippingPlanes: [holoClipPlane]
-                            });
-                            obj.material = hMat;
-                            holoMaterials.push(hMat);
-                        }
-                    });
-
                     cupPivot.add(realModel);
-                    cupPivot.add(holoModel);
+                    if (triCount <= 50000) {
+                        const holoModel = root.clone();
+                        holoModel.scale.setScalar(normScale * 1.012);
+                        holoModel.position.set(
+                            -center.x * normScale * 1.012,
+                            -center.y * normScale * 1.012,
+                            -center.z * normScale * 1.012
+                        );
+                        const useWireframe = triCount < 35000;
+                        holoModel.traverse((obj) => {
+                            if (obj.isMesh) {
+                                const hMat = new THREE.MeshBasicMaterial({
+                                    color: cfg.laser,
+                                    wireframe: useWireframe,
+                                    transparent: true,
+                                    opacity: useWireframe ? 0.72 : 0.42,
+                                    blending: THREE.AdditiveBlending,
+                                    depthWrite: false,
+                                    clippingPlanes: [holoClipPlane]
+                                });
+                                obj.material = hMat;
+                                holoMaterials.push(hMat);
+                            }
+                        });
+                        cupPivot.add(holoModel);
+                    }
                     modelReady = true;
                     animElapsed = 0;
                     sequenceStarted = true;
