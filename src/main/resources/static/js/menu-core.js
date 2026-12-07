@@ -682,7 +682,10 @@ function cargarCatalogo(sucursal) {
 }
 
 var CACHE_EXPRESS_INSUMOS = 'raices_cache_insumos_v2_';
-var FALLBACK_SMOOTHIE_IMG = 'https://images.unsplash.com/photo-1610970881699-44a5587cabec?w=400&auto=format&fit=crop&q=80';
+var FALLBACK_SMOOTHIE_IMG = '';
+function obtenerImagenIngrediente() {
+    return '';
+}
 var globalInsumosArmado = [];
 var porcionesArmado = {};
 var insumosInfoMap = {};
@@ -711,72 +714,7 @@ function obtenerSubcategoriaInsumo(i) {
     return 'Vegetales';
 }
 
-var CATALOGO_IMAGENES_INGREDIENTES = {
-    'pina': 'https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=crop&w=350&q=80',
-    'piña': 'https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=crop&w=350&q=80',
-    'aloe': 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=350&q=80',
-    'chia': 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=350&q=80',
-    'chía': 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=350&q=80',
-    'mucilago': 'https://images.unsplash.com/photo-1589135233689-d56128fa7cbf?auto=format&fit=crop&w=350&q=80',
-    'stevia': 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=350&q=80',
-    'betarraga': 'https://images.unsplash.com/photo-1593105544559-ecb03bf76f82?auto=format&fit=crop&w=350&q=80',
-    'remolacha': 'https://images.unsplash.com/photo-1593105544559-ecb03bf76f82?auto=format&fit=crop&w=350&q=80',
-    'manzana roja': 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=350&q=80',
-    'manzana verde': 'https://images.unsplash.com/photo-1619546813926-a78fa6372cd2?auto=format&fit=crop&w=350&q=80',
-    'manzana': 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=350&q=80',
-    'palta': 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=350&q=80',
-    'aguacate': 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=350&q=80',
-    'nuez': 'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=350&q=80',
-    'nueces': 'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=350&q=80',
-    'canela': 'https://images.unsplash.com/photo-1509358271058-acd22cc93898?auto=format&fit=crop&w=350&q=80',
-    'zanahoria': 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=350&q=80',
-    'calabaza': 'https://images.unsplash.com/photo-1508061253366-f7da158b6d46?auto=format&fit=crop&w=350&q=80',
-    'zapallo': 'https://images.unsplash.com/photo-1508061253366-f7da158b6d46?auto=format&fit=crop&w=350&q=80',
-    'coco': 'https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=350&q=80',
-    'linaza': 'https://images.unsplash.com/photo-1589135233689-d56128fa7cbf?auto=format&fit=crop&w=350&q=80',
-    'clavo': 'https://images.unsplash.com/photo-1599940824399-b87987ceb72a?auto=format&fit=crop&w=350&q=80',
-    'limon': 'https://images.unsplash.com/photo-1533082602674-463fb1674274?auto=format&fit=crop&w=350&q=80',
-    'limón': 'https://images.unsplash.com/photo-1533082602674-463fb1674274?auto=format&fit=crop&w=350&q=80',
-    'cilantro': 'https://images.unsplash.com/photo-1509358271058-acd22cc93898?auto=format&fit=crop&w=350&q=80',
-    'espirulina': 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=350&q=80',
-    'cereal': 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=350&q=80',
-    'avena': 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=350&q=80',
-    'mani': 'https://images.unsplash.com/photo-1568283096533-078a24930eb8?auto=format&fit=crop&w=350&q=80',
-    'maní': 'https://images.unsplash.com/photo-1568283096533-078a24930eb8?auto=format&fit=crop&w=350&q=80',
-    'maca': 'https://images.unsplash.com/photo-1597481499750-3e6b22637e12?auto=format&fit=crop&w=350&q=80',
-    'leche': 'https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=350&q=80',
-    'espinaca': 'https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=350&q=80',
-    'platano': 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=350&q=80',
-    'plátano': 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=350&q=80',
-    'banana': 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=350&q=80',
-    'frutilla': 'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=350&q=80',
-    'fresa': 'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=350&q=80',
-    'arandano': 'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?auto=format&fit=crop&w=350&q=80',
-    'arándano': 'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?auto=format&fit=crop&w=350&q=80',
-    'jengibre': 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=350&q=80',
-    'curcuma': 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=350&q=80',
-    'cúrcuma': 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=350&q=80',
-    'miel': 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=350&q=80',
-    'proteina': 'https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=350&q=80',
-    'proteína': 'https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=350&q=80',
-    'whey': 'https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=350&q=80'
-};
-
-function obtenerImagenIngrediente(ins) {
-    if (ins.imagen && ins.imagen.trim() !== '') return ins.imagen.trim();
-    var nomLimpio = normalizarStr(ins.nombre || '');
-    var prodMatch = (productos || []).find(function(p) {
-        return p.imagen && p.imagen.trim() !== '' && (normalizarStr(p.nombre).includes(nomLimpio) || nomLimpio.includes(normalizarStr(p.nombre)));
-    });
-    if (prodMatch && prodMatch.imagen) return prodMatch.imagen;
-
-    var keys = Object.keys(CATALOGO_IMAGENES_INGREDIENTES);
-    for (var k = 0; k < keys.length; k++) {
-        var clave = keys[k];
-        if (nomLimpio.includes(clave)) return CATALOGO_IMAGENES_INGREDIENTES[clave];
-    }
-    return FALLBACK_SMOOTHIE_IMG;
-}
+// Imágenes 2D externas de ingredientes deshabilitadas para carga instantánea (<1s)
 
 function obtenerDescripcionInsumo(ins) {
     if (ins.descripcion && ins.descripcion.trim() !== '') {
@@ -993,7 +931,7 @@ function renderCatalogo() {
         if (esInsumoCrudoMenu(p.nombre)) return false;
         if (cat.includes('arma') || cat.includes('batido') || cat.includes('porcion') || nom.includes('porcion') || nom.includes('porción')) return false;
 
-        var esExotico = cat.includes('exot') || nom.includes('exot') || nom.includes('pitahaya') || nom.includes('dragon');
+        var esExotico = cat.includes('exot') || nom.includes('exot') || nom.includes('pitahaya') || nom.includes('dragon') || nom.includes('persea');
         var esPulpa = nom.indexOf('pulpas ') === 0 || nom.includes('pack') || nom.includes('pulpas');
         var esPack = cat.includes('pack') || esPulpa;
         var esShot = cat.includes('shot') || nom.includes('shot');
@@ -1022,23 +960,27 @@ function renderCatalogo() {
         var V = FC[String(p.categoria).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').indexOf('xotic') > -1 ? 2 : i % 2],
             fl = { b: '<div class="cfl">' + leafHtml(V.b) + '</div>', f: '<div class="cfl fg">' + leafHtml(V.f) + '</div>', k: '<div class="cfl" style="opacity:.42">' + leafHtml(V.k) + '</div>' };
         var custom3dUrl = (p.modelo3d && String(p.modelo3d).trim() !== '') ? String(p.modelo3d).trim() : '';
-        var holoKey = (v === '500 mls')
-            ? (window.RaicesCatalogHolo3D
-                ? window.RaicesCatalogHolo3D.detectKey(p.nombre, p.categoria)
-                : (function(n) {
-                    return (n.includes('dark') && n.includes('detox')) || n.includes('black') ? 'black'
+        var holoKey = window.RaicesCatalogHolo3D
+            ? window.RaicesCatalogHolo3D.detectKey(p.nombre, p.categoria)
+            : (function(n) {
+                if (n.includes('persea') && n.includes('tropical')) return 'persea_tropical';
+                if (n.includes('persea') && n.includes('tropico')) return 'persea_tropico';
+                if (n.includes('persea') && n.includes('almendra')) return 'persea_almendra';
+                if (n.includes('persea') && n.includes('mani')) return 'persea_mani';
+                return (v === '500 mls')
+                    ? ((n.includes('dark') && n.includes('detox')) || n.includes('black') ? 'black'
                         : n.includes('purple') ? 'purple'
                         : (n.includes('dark') || n.includes('defence') || n.includes('defense') || n.includes('matcha')) ? 'dark_defence'
-                        : n.includes('desparasit') ? 'desparasitante'
+                        : (n.includes('desparasit') || n.includes('antiox')) ? 'desparasitante'
                         : n.includes('cardio') ? 'cardio'
-                        : n.includes('gainer') ? 'gainer'
+                        : (n.includes('gainer') || n.includes('pro-biota') || n.includes('probiota')) ? 'gainer'
                         : n.includes('quelante') ? 'quelante'
-                        : n.includes('detox') ? 'detox' : null;
-                })(normalizarStr(p.nombre)))
-            : null;
+                        : n.includes('detox') ? 'detox' : null)
+                    : null;
+            })(normalizarStr(p.nombre));
         var imgZonaHtml = (custom3dUrl || holoKey)
             ? '<div class="raices-holo-slot" data-holo-key="' + (holoKey || '') + '" data-holo-url="' + esc(custom3dUrl) + '" data-holo-id="' + Number(p.id) + '" data-holo-nombre="' + esc(p.nombre) + '" data-holo-precio="' + esc(money(p.precio)) + '" data-holo-desc="' + esc(p.descripcion) + '" style="width:100%;height:100%;position:relative;"></div>'
-            : '<img src="' + esc(p.imagen || 'batido-verde.png') + '" alt="' + esc(p.nombre) + '" class="img-batido" loading="lazy" onerror="' + fb + '">';
+            : '<div class="w-full h-full flex items-center justify-center rounded-xl" style="background:radial-gradient(circle,rgba(16,185,129,0.14) 0%,rgba(2,12,8,0.85) 100%);"><i class="bi bi-cup-straw text-emerald-400 text-5xl opacity-80"></i></div>';
         return '<div class="reveal" style="--i:' + i + '"><div class="card-escena" onclick="this.classList.toggle(\'flipped\')"><div class="card-flipper">' +
         '<div class="card-front spot rim">' + fl.b + '<div><div class="flex justify-end items-center mb-2"><span class="text-xs text-slate-400">500 ml</span></div><h3 class="font-cinzel text-xl font-bold">' + esc(p.nombre) + '</h3></div>' +
         '<div class="img-zona">' + imgZonaHtml + '</div>' +
@@ -1699,10 +1641,10 @@ function pintarVistaArmaTuBatido() {
                 : 'bg-white/10 text-slate-500 border-white/10 opacity-50 cursor-not-allowed';
             var titlePlus = esAgotado ? 'Agotado en Bodega' : (cantPorc >= porcionesDisponibles ? 'Máximo stock alcanzado' : 'Añadir porción');
 
-            var esVideoIng = imgUrl && /\.(mp4|webm|mov|m4v|ogv)(\?.*)?$/i.test(imgUrl.trim());
-            var mediaIngTag = esVideoIng
-                ? '<video src="' + esc(imgUrl) + '" autoplay loop muted playsinline class="w-full h-full object-cover ' + (esAgotado ? 'grayscale opacity-50' : '') + '"></video>'
-                : '<img src="' + esc(imgUrl) + '" alt="' + esc(ins.nombre) + '" decoding="async" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 ' + (esAgotado ? 'grayscale opacity-50' : '') + '" onerror="this.src=\'' + FALLBACK_SMOOTHIE_IMG + '\'">';
+            var insModelo3d = (ins.modelo3d && String(ins.modelo3d).trim() !== '') ? String(ins.modelo3d).trim() : '';
+            var mediaIngTag = insModelo3d
+                ? '<div class="raices-holo-slot" data-holo-key="" data-holo-url="' + esc(insModelo3d) + '" data-holo-id="" data-holo-nombre="' + esc(ins.nombre) + '" style="width:100%;height:100%;position:relative;"></div>'
+                : '<div class="w-full h-full flex items-center justify-center ' + (esAgotado ? 'opacity-45' : '') + '" style="background:radial-gradient(circle,rgba(250,204,21,0.10) 0%,rgba(2,12,8,0.9) 100%);"><i class="bi bi-flower1 text-yellow-400 text-4xl opacity-80"></i></div>';
 
             var precioHtml = (dtoPorc > 0)
                 ? '<div class="mb-2"><span class="text-slate-400 line-through text-xs me-1.5">' + money(precioBasePorc) + '</span><span class="font-cinzel text-lg font-extrabold text-yellow-400">' + money(precioFinalPorc) + '</span></div>'
@@ -1937,10 +1879,7 @@ function abrirDetalleInsumo(idInsumo) {
         badgeStock = '<span class="px-2.5 py-1 rounded-full bg-emerald-950 border border-emerald-500/50 text-emerald-300 text-xs font-bold"><i class="bi bi-check-circle me-1"></i>EN STOCK (' + porcionesDisponibles + ' DISP)</span>';
     }
 
-    var esVideoIng = imgUrl && /\.(mp4|webm|mov|m4v|ogv)(\?.*)?$/i.test(imgUrl.trim());
-    var mediaIngTag = esVideoIng
-        ? '<video src="' + esc(imgUrl) + '" autoplay loop muted playsinline class="w-full h-56 object-cover ' + (esAgotado ? 'grayscale opacity-50' : '') + '"></video>'
-        : '<img src="' + esc(imgUrl) + '" alt="' + esc(ins.nombre) + '" decoding="async" class="w-full h-56 object-cover ' + (esAgotado ? 'grayscale opacity-50' : '') + '" onerror="this.src=\'' + FALLBACK_SMOOTHIE_IMG + '\'">';
+    var mediaIngTag = '<div class="w-full h-56 flex items-center justify-center ' + (esAgotado ? 'opacity-45' : '') + '" style="background:radial-gradient(circle,rgba(250,204,21,0.12) 0%,rgba(2,12,8,0.92) 100%);"><i class="bi bi-flower1 text-yellow-400 text-6xl opacity-80"></i></div>';
 
     var precioHtmlInsumo = (dtoPorc > 0)
         ? '<div><span class="text-slate-400 line-through text-xs me-1">' + money(precioBasePorc) + '</span><span class="font-cinzel text-yellow-400 font-extrabold text-2xl">' + money(precioFinalPorc) + '</span><span class="text-slate-400 text-xs block">por porción</span></div>'
@@ -2130,15 +2069,8 @@ function renderComunidad(pestana) {
 }
 
 function buildBlogMediaHtml(art, heightCss, extraClass) {
-    var img = (art && art.imagen && art.imagen.trim() !== '') ? art.imagen.trim() : 'default-batido.png';
-    var safeSrc = img.replace(/"/g, '&quot;');
-    var safeAlt = esc((art && art.titulo) || 'Artículo RAÍCES');
-    var cls = extraClass || 'w-full object-cover';
-    var st = heightCss ? ' style="width:100%;height:' + heightCss + ';object-fit:cover;display:block"' : ' style="width:100%;height:100%;object-fit:cover;display:block"';
-    if (/\.(mp4|webm|mov)(\?.*)?$/i.test(img)) {
-        return '<video src="' + safeSrc + '" autoplay loop muted playsinline class="' + cls + '"' + st + ' onerror="this.outerHTML=\'<img src=\\\'default-batido.png\\\' alt=\\\'' + safeAlt + '\\\' class=\\\'' + cls + '\\\'' + (heightCss ? ' style=\\\'width:100%;height:' + heightCss + ';object-fit:cover;display:block\\\'' : '') + '>\'"></video>';
-    }
-    return '<img src="' + safeSrc + '" alt="' + safeAlt + '" decoding="async" class="' + cls + '"' + st + ' onerror="this.onerror=null;this.src=\'default-batido.png\'">';
+    var h = heightCss || '100%';
+    return '<div class="' + (extraClass || 'w-full') + ' flex items-center justify-center" style="width:100%;height:' + h + ';background:radial-gradient(circle,rgba(16,185,129,0.14) 0%,rgba(2,12,8,0.92) 100%);"><i class="bi bi-journal-richtext text-emerald-400 text-4xl opacity-80"></i></div>';
 }
 
 function cargarArticulosHome() {

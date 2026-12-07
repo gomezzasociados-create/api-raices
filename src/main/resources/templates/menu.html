@@ -17,7 +17,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Anton&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-<link rel="preload" href="/js/menu-core.js?v=11" as="script">
+<link rel="preload" href="/js/menu-core.js?v=12" as="script">
+<link rel="modulepreload" href="/js/catalog-holo-3d.js?v=21">
 <link rel="modulepreload" href="/js/menu-3d.js?v=4">
 <script type="importmap" th:inline="none">
 {
@@ -356,10 +357,10 @@ section>.max-w-7xl{position:relative;z-index:2}
 <div class="grain" aria-hidden="true"></div>
 <div id="progress"></div>
 <div id="toast" role="status"></div>
-<audio id="mainAudio" preload="auto" loop><source src="audio_fondo_menu.mp3?v=1" type="audio/mpeg"></audio>
-<audio id="sfxCash" preload="auto"><source src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_0625c1539c.mp3?filename=cash-register-purchase-87313.mp3" type="audio/mpeg"></audio>
-<audio id="sfxBlender" preload="auto"><source src="sonido_licuadora.mp3?v=4" type="audio/mpeg"></audio>
-<audio id="sfxApe" preload="auto"><source src="sonido_simio.mp3?v=1" type="audio/mpeg"></audio>
+<audio id="mainAudio" preload="none" loop><source src="audio_fondo_menu.mp3?v=1" type="audio/mpeg"></audio>
+<audio id="sfxCash" preload="none"><source src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_0625c1539c.mp3?filename=cash-register-purchase-87313.mp3" type="audio/mpeg"></audio>
+<audio id="sfxBlender" preload="none"><source src="sonido_licuadora.mp3?v=4" type="audio/mpeg"></audio>
+<audio id="sfxApe" preload="none"><source src="sonido_simio.mp3?v=1" type="audio/mpeg"></audio>
 
 <!-- BARRA DE ANUNCIO SUPERIOR -->
 <div id="banner-anuncio-top" class="fixed top-0 left-0 right-0 z-[60] py-1.5 px-4 text-center text-xs font-semibold bg-emerald-950/95 border-b border-emerald-500/40 text-emerald-300 backdrop-blur-md shadow-md items-center justify-center transition-all" style="display:none;"></div>
@@ -382,7 +383,7 @@ section>.max-w-7xl{position:relative;z-index:2}
 <main class="relative z-10">
 <section id="cinematic-experience" class="relative" style="height:520vh">
 <div class="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden bg-abyss-950">
-<video id="scroll-cinematic-video" preload="auto" muted playsinline webkit-playsinline class="absolute inset-0 w-full h-full object-cover z-[1]" style="filter:brightness(.92) contrast(1.08) saturate(1.08)" src="fondo-catalogo.mp4?v=3"></video>
+<video id="scroll-cinematic-video" preload="none" muted playsinline webkit-playsinline class="absolute inset-0 w-full h-full object-cover z-[1]" style="filter:brightness(.92) contrast(1.08) saturate(1.08)" src="fondo-catalogo.mp4?v=3"></video>
 <div class="video-vignette"></div>
 
 <!-- HUD lateral minimalista (sin Rubí) -->
@@ -786,8 +787,8 @@ section>.max-w-7xl{position:relative;z-index:2}
 </footer>
 
 <!-- EXTENSIONES JS EXTERNAS (CACHEABLES + DEFER PARA CARGA INSTANTÁNEA) -->
-<script th:inline="none" src="/js/menu-core.js?v=11" defer></script>
-<script type="module" th:inline="none" src="/js/catalog-holo-3d.js?v=15"></script>
+<script th:inline="none" src="/js/menu-core.js?v=12" defer></script>
+<script type="module" th:inline="none" src="/js/catalog-holo-3d.js?v=21"></script>
 <script type="module" th:inline="none" src="/js/menu-3d.js?v=4"></script>
 </body>
 </html>
