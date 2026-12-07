@@ -22,8 +22,8 @@ dracoLoader.preload();
 const gltfLoader = new GLTFLoader();
 gltfLoader.setDRACOLoader(dracoLoader);
 
-// Pool de 3 descargas concurrentes para que las tarjetas visibles carguen en paralelo y rápido
-const MAX_CONCURRENT_GLB = 3;
+// Pool de 8 descargas concurrentes para que todas las tarjetas visibles carguen en paralelo al instante
+const MAX_CONCURRENT_GLB = 8;
 let activeDownloads = 0;
 const pendingJobs = [];
 function pumpGlbQueue() {
@@ -352,8 +352,8 @@ function createHoloScene({ key, modelUrl = '', targetH = 1.18, maxFoot = 0.85, o
         if (!sequenceStarted) sequenceStarted = true;
         animElapsed += dt;
 
-        const holoEnd = 0.85;
-        const scanEnd = 2.15;
+        const holoEnd = 0.25;
+        const scanEnd = 0.75;
 
         let scanY = -0.68;
         let holoPhaseAlpha = 0;
@@ -539,6 +539,7 @@ function createHoloScene({ key, modelUrl = '', targetH = 1.18, maxFoot = 0.85, o
                     if (typeof onReady === 'function') onReady();
                     if (target2dCanvas && isVisible) {
                         activeCardEngines.add(engineHandle);
+                        stepAndRender(getSharedRenderer(), 0.016, performance.now() / 1000);
                         ensureSharedLoop();
                     }
                 })
@@ -848,14 +849,12 @@ function mountHoloSlot(slotEl) {
     function requestLoad() {
         if (requested || !engine) return;
         requested = true;
-        setTimeout(() => {
-            if (!document.body.contains(slotEl)) return;
-            engine.loadAndStart(() => {
-                canvas2d.style.display = 'block';
-                badge.style.display = 'inline-block';
-                if (loaderEl && loaderEl.parentNode) loaderEl.remove();
-            });
-        }, 120);
+        if (!document.body.contains(slotEl)) return;
+        engine.loadAndStart(() => {
+            canvas2d.style.display = 'block';
+            badge.style.display = 'inline-block';
+            if (loaderEl && loaderEl.parentNode) loaderEl.remove();
+        });
     }
 
     if (typeof IntersectionObserver !== 'undefined') {
@@ -871,7 +870,7 @@ function mountHoloSlot(slotEl) {
                     if (entry.isIntersecting) requestLoad();
                 });
             },
-            { threshold: 0.05 }
+            { threshold: 0.01, rootMargin: '450px 0px' }
         );
         io.observe(slotEl);
     } else {
@@ -890,6 +889,13 @@ window.RaicesCatalogHolo3D = {
     mountAll: mountAllCatalogHolo3D,
     openFloating: openFloatingHoloModal
 };
+
+// Pre-calentar los vasos principales en memoria apenas carga el script (300-430 KB c/u)
+setTimeout(() => {
+    ['gainer', 'dark_defence', 'detox', 'cardio'].forEach((k) => {
+        if (HOLO_MODELS[k]) loadSharedGlb(HOLO_MODELS[k].url).catch(() => {});
+    });
+}, 80);
 
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', mountAllCatalogHolo3D);

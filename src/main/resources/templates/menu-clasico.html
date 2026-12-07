@@ -17,6 +17,7 @@
     <link rel="dns-prefetch" href="https://fonts.googleapis.com">
     <link rel="dns-prefetch" href="https://fonts.gstatic.com">
     <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+    <link rel="modulepreload" href="js/catalog-holo-3d.js?v=17">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
@@ -1548,23 +1549,25 @@
 
         if (puerta) puerta.classList.add('efecto-wow-puerta');
 
-        try {
-            const vidFondo = document.getElementById('video-fondo-catalogo');
-            if (vidFondo && vidFondo.paused) {
-                vidFondo.play().catch(e => console.warn('Video background play:', e));
-            }
-        } catch(e) {}
+        setTimeout(() => {
+            try {
+                const vidFondo = document.getElementById('video-fondo-catalogo');
+                if (vidFondo && vidFondo.paused) {
+                    vidFondo.play().catch(e => console.warn('Video background play:', e));
+                }
+            } catch(e) {}
 
-        try {
-            if (mainAudio) {
-                mainAudio.volume = 0.14;
-                mainAudio.play().catch(e => {
-                    console.error('Música bloquedada', e);
-                    const icono = document.getElementById('icono-audio');
-                    if (icono) icono.className = 'bi bi-volume-mute-fill';
-                });
-            }
-        } catch(e) {}
+            try {
+                if (mainAudio) {
+                    mainAudio.volume = 0.14;
+                    mainAudio.play().catch(e => {
+                        console.error('Música bloquedada', e);
+                        const icono = document.getElementById('icono-audio');
+                        if (icono) icono.className = 'bi bi-volume-mute-fill';
+                    });
+                }
+            } catch(e) {}
+        }, 1800);
 
         if (destello) setTimeout(() => { destello.style.opacity = '1'; }, 600);
 
@@ -3725,7 +3728,7 @@
     })();
 
 </script>
-<script type="module" src="js/catalog-holo-3d.js?v=16"></script>
+<script type="module" src="js/catalog-holo-3d.js?v=17"></script>
 <script type="module" src="js/raices-assistant-3d.js?v=25"></script>
 </body>
 </html>
