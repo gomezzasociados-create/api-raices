@@ -7332,7 +7332,7 @@
         if (tipo === 'armatubatido') {
             let pPorc = parseFloat(ins.precio) || 0;
             let pKilo = parseFloat(ins.precioKilo) || 0;
-            if (pKilo > 0 && pKilo <= 100) pKilo *= 1000;
+            if (pKilo > 0 && pKilo <= 100 && (ins.medida === 'gr' || ins.medida === 'mls')) pKilo *= 1000;
             precio = pKilo > 0 ? pKilo : ((ins.medida === 'gr' || ins.medida === 'mls') ? Math.round((pPorc * 1000) / Math.max(1, dosis)) : Math.round(pPorc / Math.max(1, dosis)));
             let pVenta = (ins.precioVenta && ins.precioVenta > 0) ? parseFloat(ins.precioVenta) : 0;
             let margenInp = document.getElementById('calc-armatubatido-margen');
@@ -7787,7 +7787,7 @@
             const lblKilo = document.getElementById('lbl-exoticos-precio-kilo');
             if (lblKilo) lblKilo.innerText = (unidad === 'gr') ? 'Precio / Kilo ($)' : ((unidad === 'mls') ? 'Precio / Litro ($)' : 'Precio / Und ($)');
             let pKilo = parseFloat(document.getElementById('exoticos-precio')?.value) || 0;
-            if (pKilo > 0 && pKilo <= 100) pKilo = pKilo * 1000;
+            if (pKilo > 0 && pKilo <= 100 && (unidad === 'gr' || unidad === 'mls')) pKilo = pKilo * 1000;
             const dosis = parseFloat(document.getElementById('exoticos-dosis')?.value) || 0;
             const inpPorcion = document.getElementById('exoticos-precio-porcion');
             if (inpPorcion) {
@@ -7805,7 +7805,7 @@
             const pPorcion = parseFloat(document.getElementById('armatubatido-precio')?.value) || 0;
             const inpKilo = document.getElementById('armatubatido-precio-kilo');
             if (inpKilo && pPorcion > 0 && dosis > 0) {
-                let pKilo = (unidad === 'gr' || unidad === 'mls') ? Math.round((pPorcion * 1000) / dosis) : Math.round(pPorcion / dosis);
+                let pKilo = (unidad === 'gr' || unidad === 'mls') ? Math.round((pPorcion * 1000) / dosis) : Math.round((pPorcion / dosis) * 100) / 100;
                 inpKilo.value = pKilo;
             }
             recalcularVentaArmaTuBatidoDesdeMargen();
@@ -7815,7 +7815,7 @@
             const pPorcion = parseFloat(document.getElementById('ins-precio-porcion')?.value) || 0;
             const inpKilo = document.getElementById('ins-precio');
             if (inpKilo && pPorcion > 0 && dosis > 0) {
-                inpKilo.value = (unidad === 'gr' || unidad === 'mls') ? Math.round((pPorcion * 1000) / dosis) : Math.round(pPorcion / dosis);
+                inpKilo.value = (unidad === 'gr' || unidad === 'mls') ? Math.round((pPorcion * 1000) / dosis) : Math.round((pPorcion / dosis) * 100) / 100;
             }
             actualizarBadgeCostoEnVivo('pulpas', true);
         } else if (tipo === 'vasos') {
@@ -7824,7 +7824,7 @@
             const pPorcion = parseFloat(document.getElementById('vaso-precio-porcion')?.value) || 0;
             const inpKilo = document.getElementById('vaso-precio');
             if (inpKilo && pPorcion > 0 && dosis > 0) {
-                inpKilo.value = (unidad === 'gr' || unidad === 'mls') ? Math.round((pPorcion * 1000) / dosis) : Math.round(pPorcion / dosis);
+                inpKilo.value = (unidad === 'gr' || unidad === 'mls') ? Math.round((pPorcion * 1000) / dosis) : Math.round((pPorcion / dosis) * 100) / 100;
             }
             actualizarBadgeCostoEnVivo('vasos', true);
         } else if (tipo === 'shots') {
@@ -7833,7 +7833,7 @@
             const pPorcion = parseFloat(document.getElementById('shot-precio-porcion')?.value) || 0;
             const inpKilo = document.getElementById('shot-precio');
             if (inpKilo && pPorcion > 0 && dosis > 0) {
-                inpKilo.value = (unidad === 'gr' || unidad === 'mls') ? Math.round((pPorcion * 1000) / dosis) : Math.round(pPorcion / dosis);
+                inpKilo.value = (unidad === 'gr' || unidad === 'mls') ? Math.round((pPorcion * 1000) / dosis) : Math.round((pPorcion / dosis) * 100) / 100;
             }
             actualizarBadgeCostoEnVivo('shots', true);
         } else if (tipo === 'exoticos') {
@@ -7842,7 +7842,7 @@
             const pPorcion = parseFloat(document.getElementById('exoticos-precio-porcion')?.value) || 0;
             const inpKilo = document.getElementById('exoticos-precio');
             if (inpKilo && pPorcion > 0 && dosis > 0) {
-                inpKilo.value = (unidad === 'gr' || unidad === 'mls') ? Math.round((pPorcion * 1000) / dosis) : Math.round(pPorcion / dosis);
+                inpKilo.value = (unidad === 'gr' || unidad === 'mls') ? Math.round((pPorcion * 1000) / dosis) : Math.round((pPorcion / dosis) * 100) / 100;
             }
             actualizarBadgeCostoEnVivo('exoticos', true);
         }
@@ -7934,9 +7934,9 @@
             if (b) b.innerText = `Compra: ${formatMoney(precioPorc, suc)} • Menú: ${formatMoney(precioVenta, suc)} (+${formatMoney(ganancia, suc)} | ${margenReal}%)`;
         } else if (tipo === 'exoticos') {
             let precio = parseFloat(document.getElementById('exoticos-precio')?.value) || 0;
-            if (precio > 0 && precio <= 100) precio *= 1000;
             const dosis = parseFloat(document.getElementById('exoticos-dosis')?.value) || 50;
             const unidad = document.getElementById('exoticos-unidad')?.value || 'gr';
+            if (precio > 0 && precio <= 100 && (unidad === 'gr' || unidad === 'mls')) precio *= 1000;
             const modoStock = document.getElementById('exoticos-stock-tipo')?.value || 'porc';
             const stockInpVal = parseFloat(document.getElementById('exoticos-stock')?.value) || 0;
 

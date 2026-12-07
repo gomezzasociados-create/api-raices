@@ -379,14 +379,7 @@ public class DataInitializer implements CommandLineRunner {
                 }
                 String catIns = ins.getCategoria() != null ? ins.getCategoria().toLowerCase() : "";
                 boolean esArma = catIns.contains("arma") || catIns.contains("porcion");
-                if (!esArma && ins.getPrecio() != null && ins.getPrecio() > 0 && ins.getPrecio() <= 100.0) {
-                    ins.setPrecio(ins.getPrecio() * 1000.0);
-                    mod = true;
-                }
-                if (ins.getPrecioKilo() != null && ins.getPrecioKilo() > 0 && ins.getPrecioKilo() <= 100.0) {
-                    ins.setPrecioKilo(ins.getPrecioKilo() * 1000.0);
-                    mod = true;
-                }
+                // Respetar precios exactos (ej. $32.5 o $50 por unidad en bolsas/insumos) sin multiplicar por 1000 al iniciar
                 // Calibrar Precio por Kilo/Litro en todos los insumos para cálculo exacto de porción
                 if (ins.getPrecioKilo() == null || ins.getPrecioKilo() <= 0) {
                     double pr = ins.getPrecio() != null ? ins.getPrecio() : 0.0;
