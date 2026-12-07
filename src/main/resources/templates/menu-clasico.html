@@ -2164,9 +2164,11 @@
 
         let htmlBuilder = `
             <div class="col-12 mb-4">
-                <div class="p-4 rounded-3 text-center" style="background: rgba(10, 20, 15, 0.9); border: 2px solid var(--bio-oro); box-shadow: 0 0 25px rgba(255,215,0,0.3); backdrop-filter: blur(10px);">
+                <div class="p-3 p-md-4 rounded-3 text-center" style="background: rgba(10, 20, 15, 0.9); border: 2px solid var(--bio-oro); box-shadow: 0 0 25px rgba(255,215,0,0.3); backdrop-filter: blur(10px);">
                     <h3 class="font-orbitron fw-bold text-warning mb-2" style="letter-spacing:2px;"><i class="bi bi-sliders me-2"></i> ARMA TU BATIDO PERSONALIZADO</h3>
-                    <p class="text-white fs-6 mb-3 font-rajdhani">Selecciona la cantidad de porciones de cada ingrediente. Conexión en tiempo real con inventario y aviso de stock.</p>
+                    <p class="text-white fs-6 mb-3 font-rajdhani">Agrega porciones con <b>+</b> para ver cómo llenan la licuadora 3D y luego presiona <b>LICUAR</b>.</p>
+
+                    <div id="raices-blender-stage" class="mx-auto mb-3 position-relative" style="width:100%; max-width:420px; height:330px; border-radius:18px; background:radial-gradient(circle at 50% 45%, rgba(0,240,255,0.22) 0%, rgba(16,185,129,0.10) 45%, rgba(1,14,9,0.75) 80%); border:1px solid rgba(0,240,255,0.35); box-shadow:0 0 35px rgba(0,240,255,0.22); overflow:hidden;"></div>
 
                     <div class="p-3 rounded-3 mb-2" style="background: rgba(0,0,0,0.6); border: 1px dashed var(--bio-aqua);">
                         <div class="fs-6 fw-bold text-info font-orbitron mb-1">INGREDIENTES SELECCIONADOS:</div>
@@ -2174,7 +2176,7 @@
                         <div class="fs-3 font-orbitron text-warning fw-bold mb-3" id="precio-total-custom">${simboloActual}0</div>
                         
                         <button id="btn-agregar-custom" class="btn-extraer py-3 fs-5" style="max-width: 400px; margin: 0 auto; display: block;" onclick="agregarBatidoCustomAlCarrito()">
-                            <i class="bi bi-cart-plus-fill me-2"></i> INCLUIR BATIDO ARMADO AL CARRITO
+                            <i class="bi bi-hurricane me-2"></i> LICUAR Y AGREGAR AL CARRITO
                         </button>
                     </div>
                 </div>
@@ -2332,6 +2334,10 @@
         });
 
         grid.innerHTML = htmlBuilder;
+        const blenderStageEl = document.getElementById('raices-blender-stage');
+        if (blenderStageEl && window.RaicesBlender3D && typeof window.RaicesBlender3D.mount === 'function') {
+            window.__raicesBlenderHandle = window.RaicesBlender3D.mount(blenderStageEl);
+        }
         if (window.RaicesCatalogHolo3D) {
             window.RaicesCatalogHolo3D.mountAll();
         }
@@ -2402,6 +2408,7 @@
         if (!resumenDiv || !precioTotalSpan) return;
 
         let lista = [];
+        let items3d = [];
         let total = 0;
 
         for (let id in porcionesArmado) {
@@ -2409,8 +2416,13 @@
             if (cant > 0 && insumosInfoMap[id]) {
                 let info = insumosInfoMap[id];
                 lista.push(`${cant}x ${info.nombre}`);
+                items3d.push({ nombre: info.nombre, cantidad: cant });
                 total += (cant * info.precio);
             }
+        }
+
+        if (window.__raicesBlenderHandle && typeof window.__raicesBlenderHandle.syncIngredients === 'function') {
+            window.__raicesBlenderHandle.syncIngredients(items3d);
         }
 
         if (lista.length === 0) {
@@ -2422,7 +2434,7 @@
         }
     }
 
-    function agregarBatidoCustomAlCarrito() {
+    async function agregarBatidoCustomAlCarrito() {
         let lista = [];
         let lineasReceta = [];
         let total = 0;
@@ -2440,6 +2452,15 @@
         if (lista.length === 0 || total === 0) {
             alert("Por favor selecciona al menos una porción de ingrediente para armar tu batido.");
             return;
+        }
+
+        const btnCustom = document.getElementById('btn-agregar-custom');
+        if (btnCustom) {
+            btnCustom.disabled = true;
+            btnCustom.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> LICUANDO EN 3D...';
+        }
+        if (window.__raicesBlenderHandle && typeof window.__raicesBlenderHandle.triggerBlend === 'function') {
+            await window.__raicesBlenderHandle.triggerBlend(1900);
         }
 
         let itemCustom = {
@@ -3729,6 +3750,7 @@
 
 </script>
 <script type="module" src="js/catalog-holo-3d.js?v=20"></script>
+<script type="module" src="js/blender-3d.js?v=1"></script>
 <script type="module" src="js/raices-assistant-3d.js?v=25"></script>
 </body>
 </html>
