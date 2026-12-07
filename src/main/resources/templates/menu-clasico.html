@@ -1861,7 +1861,7 @@
                 return false;
             }
 
-            const esExotico = cat.includes('exot') || nom.includes('exot') || nom.includes('pitahaya') || nom.includes('dragon');
+            const esExotico = cat.includes('exot') || nom.includes('exot') || nom.includes('pitahaya') || nom.includes('dragon') || nom.includes('persea');
             const esPulpa = nom.startsWith('pulpas ') || nom.includes('pack') || nom.includes('pulpas');
             const esPack = cat.includes('pack') || esPulpa;
             const esShot = cat.includes('shot') || nom.includes('shot');
@@ -1916,18 +1916,22 @@
                    </div>`;
 
             const custom3dUrl = (p.modelo3d && String(p.modelo3d).trim() !== '') ? String(p.modelo3d).trim() : '';
-            const holoKey = (filtroActual === '500 mls' && window.RaicesCatalogHolo3D)
+            const holoKey = window.RaicesCatalogHolo3D
                 ? window.RaicesCatalogHolo3D.detectKey(p.nombre, p.categoria)
-                : (filtroActual === '500 mls'
-                    ? ((n) => (n.includes('dark') && n.includes('detox')) || n.includes('black') ? 'black'
-                        : n.includes('purple') ? 'purple'
-                        : (n.includes('dark') || n.includes('defence') || n.includes('defense') || n.includes('matcha')) ? 'dark_defence'
-                        : (n.includes('desparasit') || n.includes('antiox')) ? 'desparasitante'
-                        : n.includes('cardio') ? 'cardio'
-                        : (n.includes('gainer') || n.includes('pro-biota') || n.includes('probiota')) ? 'gainer'
-                        : n.includes('quelante') ? 'quelante'
-                        : n.includes('detox') ? 'detox' : null)(String(p.nombre || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase())
-                    : null);
+                : ((n) => (n.includes('persea') && n.includes('tropical')) ? 'persea_tropical'
+                    : (n.includes('persea') && n.includes('tropico')) ? 'persea_tropico'
+                    : (n.includes('persea') && n.includes('almendra')) ? 'persea_almendra'
+                    : (n.includes('persea') && n.includes('mani')) ? 'persea_mani'
+                    : (filtroActual === '500 mls'
+                        ? ((n.includes('dark') && n.includes('detox')) || n.includes('black') ? 'black'
+                            : n.includes('purple') ? 'purple'
+                            : (n.includes('dark') || n.includes('defence') || n.includes('defense') || n.includes('matcha')) ? 'dark_defence'
+                            : (n.includes('desparasit') || n.includes('antiox')) ? 'desparasitante'
+                            : n.includes('cardio') ? 'cardio'
+                            : (n.includes('gainer') || n.includes('pro-biota') || n.includes('probiota')) ? 'gainer'
+                            : n.includes('quelante') ? 'quelante'
+                            : n.includes('detox') ? 'detox' : null)
+                        : null))(String(p.nombre || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
             const has3dModel = Boolean(custom3dUrl || holoKey);
             const holoPrecioTxt = `${simboloActual}${precioFinal.toLocaleString('es-CL')}`;
             const holoNombreEsc = String(p.nombre || '').replace(/"/g, '&quot;');
