@@ -10,7 +10,11 @@ const HOLO_MODELS = {
     black: { url: '/black-3d.glb?v=3', accent: 0x94a3b8, laser: 0x00f0ff, label: 'DARK DETOX 3D' },
     dark_defence: { url: '/dark-defence-3d.glb?v=3', accent: 0x22c55e, laser: 0x00f0ff, label: 'DARK DEFENCE 3D' },
     purple: { url: '/purple-3d.glb?v=3', accent: 0xc084fc, laser: 0x00f0ff, label: 'PURPLE DETOX 3D' },
-    quelante: { url: '/quelante-3d.glb?v=3', accent: 0x38bdf8, laser: 0x00f0ff, label: 'QUELANTE 3D' }
+    quelante: { url: '/quelante-3d.glb?v=3', accent: 0x38bdf8, laser: 0x00f0ff, label: 'QUELANTE 3D' },
+    persea_tropical: { url: '/persea-tropical-3d.glb?v=1', accent: 0x84cc16, laser: 0x00f0ff, label: 'PERSEA TROPICAL 3D' },
+    persea_tropico: { url: '/persea-tropico-3d.glb?v=1', accent: 0xfacc15, laser: 0x00f0ff, label: 'PERSEA TROPICO 3D' },
+    persea_almendra: { url: '/persea-almendra-3d.glb?v=1', accent: 0xd97706, laser: 0x00f0ff, label: 'PERSEA ALMENDRA 3D' },
+    persea_mani: { url: '/persea-mani-3d.glb?v=1', accent: 0xf59e0b, laser: 0x00f0ff, label: 'PERSEA MANÍ 3D' }
 };
 
 // Caché global compartida entre el catálogo y el asistente
@@ -79,6 +83,10 @@ function resolveFastUrl(url) {
     if (/PULPAS_CARDIO_3D\.glb/i.test(url)) return '/pulpas-cardio-3d.glb?v=1';
     if (/PULPAS_QUELANTES_3D\.glb/i.test(url)) return '/pulpas-quelantes-3d.glb?v=1';
     if (/PULPAS_GAINER_3D\.glb/i.test(url)) return '/pulpas-gainer-3d.glb?v=1';
+    if (/PERSEA_TROPICAL_3D\.glb/i.test(url)) return '/persea-tropical-3d.glb?v=1';
+    if (/PERSEA_TROPICO_3D\.glb/i.test(url)) return '/persea-tropico-3d.glb?v=1';
+    if (/PERSEA_ALMENDRA_3D\.glb/i.test(url)) return '/persea-almendra-3d.glb?v=1';
+    if (/PERSEA_MANI_3D\.glb/i.test(url)) return '/persea-mani-3d.glb?v=1';
     return url;
 }
 
@@ -124,6 +132,11 @@ export function detectCatalogHoloKey(nombre, categoria) {
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase();
+
+    if (nom.includes('persea') && nom.includes('tropical')) return 'persea_tropical';
+    if (nom.includes('persea') && nom.includes('tropico')) return 'persea_tropico';
+    if (nom.includes('persea') && nom.includes('almendra')) return 'persea_almendra';
+    if (nom.includes('persea') && nom.includes('mani')) return 'persea_mani';
 
     if (cat && !cat.includes('500') && !cat.includes('elixir')) return null;
     if ((nom.includes('dark') && nom.includes('detox')) || nom.includes('black')) return 'black';
