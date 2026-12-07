@@ -9503,12 +9503,160 @@
         }
     }
 
+    // OPTIMIZADOR AUTOMÁTICO DE MODELOS 3D (.GLB) EN EL NAVEGADOR ANTES DE SUBIR
+    // Reduce texturas embebidas (2K/4K PNG -> 512px WebP) para que un .glb de 15-40MB baje a ~300-700KB y cargue en <1s
+    async function optimizarModelo3D(file, maxTexSize = 512, quality = 0.80) {
+        if (!file || !/\.glb$/i.test(file.name || '') || file.size <= 900 * 1024) {
+            return file;
+        }
+        try {
+            const buf = await file.arrayBuffer();
+            if (buf.byteLength < 20) return file;
+            const dv = new DataView(buf);
+            if (dv.getUint32(0, true) !== 0x46546C67 || dv.getUint32(4, true) !== 2) return file;
+
+            const jsonLen = dv.getUint32(12, true);
+            if (dv.getUint32(16, true) !== 0x4E4F534A) return file;
+
+            const jsonBytes = new Uint8Array(buf, 20, jsonLen);
+            const json = JSON.parse(new TextDecoder().decode(jsonBytes));
+
+            const binHeaderOffset = 20 + jsonLen;
+            if (binHeaderOffset + 8 > buf.byteLength) return file;
+            const binLen = dv.getUint32(binHeaderOffset, true);
+            if (dv.getUint32(binHeaderOffset + 4, true) !== 0x004E4942) return file;
+
+            const binData = new Uint8Array(buf, binHeaderOffset + 8, binLen);
+            const bufferViews = json.bufferViews || [];
+            const images = json.images || [];
+            if (!images.length || !bufferViews.length) return file;
+
+            // Identificar bufferViews que pertenecen a imágenes embebidas
+            const imgBvMap = new Map();
+            images.forEach((img, idx) => {
+                if (typeof img.bufferView === 'number') {
+                    imgBvMap.set(img.bufferView, idx);
+                }
+            });
+            if (imgBvMap.size === 0) return file;
+
+            // Comprimir cada imagen embebida a máximo 512x512 en WebP
+            const compressedImages = new Map();
+            for (const [bvIdx, imgIdx] of imgBvMap.entries()) {
+                const bv = bufferViews[bvIdx];
+                if (!bv) continue;
+                const offset = bv.byteOffset || 0;
+                const len = bv.byteLength || 0;
+                const mime = images[imgIdx].mimeType || 'image/png';
+                const rawImgBytes = binData.slice(offset, offset + len);
+                const blob = new Blob([rawImgBytes], { type: mime });
+                try {
+                    const bmp = await createImageBitmap(blob);
+                    let w = bmp.width;
+                    let h = bmp.height;
+                    if (w > maxTexSize || h > maxTexSize) {
+                        if (w >= h) {
+                            h = Math.max(1, Math.round((h * maxTexSize) / w));
+                            w = maxTexSize;
+                        } else {
+                            w = Math.max(1, Math.round((w * maxTexSize) / h));
+                            h = maxTexSize;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(bmp, 0, 0, w, h);
+                    bmp.close();
+
+                    const outBlob = await new Promise((res) => canvas.toBlob(res, 'image/webp', quality));
+                    if (outBlob && outBlob.size < rawImgBytes.byteLength) {
+                        compressedImages.set(bvIdx, {
+                            bytes: new Uint8Array(await outBlob.arrayBuffer()),
+                            mimeType: 'image/webp'
+                        });
+                    }
+                } catch (imgErr) {
+                    // Si una textura individual falla, se conserva original
+                }
+            }
+
+            if (compressedImages.size === 0) return file;
+
+            // Reconstruir BIN manteniendo alineación a 4 bytes
+            const parts = [];
+            let newOffset = 0;
+            for (let i = 0; i < bufferViews.length; i++) {
+                const bv = bufferViews[i];
+                const oldOffset = bv.byteOffset || 0;
+                const oldLen = bv.byteLength || 0;
+                const comp = compressedImages.get(i);
+                const chunk = comp ? comp.bytes : binData.slice(oldOffset, oldOffset + oldLen);
+
+                const pad = (4 - (chunk.byteLength % 4)) % 4;
+                bv.byteOffset = newOffset;
+                bv.byteLength = chunk.byteLength;
+                if (comp) {
+                    const imgIdx = imgBvMap.get(i);
+                    images[imgIdx].mimeType = comp.mimeType;
+                }
+                parts.push(chunk);
+                if (pad > 0) parts.push(new Uint8Array(pad));
+                newOffset += chunk.byteLength + pad;
+            }
+
+            if (json.buffers && json.buffers[0]) {
+                json.buffers[0].byteLength = newOffset;
+            }
+            json.extensionsUsed = Array.isArray(json.extensionsUsed) ? json.extensionsUsed : [];
+            if (!json.extensionsUsed.includes('EXT_texture_webp')) {
+                json.extensionsUsed.push('EXT_texture_webp');
+            }
+
+            const rawJsonOut = new TextEncoder().encode(JSON.stringify(json));
+            const jsonPad = (4 - (rawJsonOut.byteLength % 4)) % 4;
+            const paddedJsonLen = rawJsonOut.byteLength + jsonPad;
+            const totalLen = 12 + 8 + paddedJsonLen + 8 + newOffset;
+
+            if (totalLen >= file.size) return file;
+
+            const out = new Uint8Array(totalLen);
+            const outDv = new DataView(out.buffer);
+            outDv.setUint32(0, 0x46546C67, true);
+            outDv.setUint32(4, 2, true);
+            outDv.setUint32(8, totalLen, true);
+
+            outDv.setUint32(12, paddedJsonLen, true);
+            outDv.setUint32(16, 0x4E4F534A, true);
+            out.set(rawJsonOut, 20);
+            for (let p = 0; p < jsonPad; p++) out[20 + rawJsonOut.byteLength + p] = 0x20;
+
+            const newBinHdr = 20 + paddedJsonLen;
+            outDv.setUint32(newBinHdr, newOffset, true);
+            outDv.setUint32(newBinHdr + 4, 0x004E4942, true);
+            let writePos = newBinHdr + 8;
+            for (const part of parts) {
+                out.set(part, writePos);
+                writePos += part.byteLength;
+            }
+
+            return new File([out], file.name, { type: 'model/gltf-binary' });
+        } catch (err) {
+            console.warn('[Admin 3D Optimizer] Fallback a archivo original:', err);
+            return file;
+        }
+    }
+
     async function subirModelo3dItem(id, inputElement) {
-        const file = inputElement.files?.[0];
-        if (!file) return;
+        const rawFile = inputElement.files?.[0];
+        if (!rawFile) return;
 
         const labelBtn = document.getElementById(`btn-subir-modelo3d-${id}`);
         const originalText = labelBtn ? labelBtn.innerHTML : '';
+        if (labelBtn) labelBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Optimizando 3D...';
+
+        const file = await optimizarModelo3D(rawFile);
         if (labelBtn) labelBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Subiendo 3D...';
 
         const formData = new FormData();
@@ -9528,7 +9676,9 @@
                     }
                     await actualizarProducto(id);
                 }
-                alert(`✅ Modelo 3D (.glb) actualizado en el catálogo.\nURL: ${data.url}`);
+                const mbAntes = (rawFile.size / 1048576).toFixed(2);
+                const mbDespues = (file.size / 1048576).toFixed(2);
+                alert(`✅ Modelo 3D (.glb) optimizado y actualizado (${mbAntes} MB → ${mbDespues} MB).\nURL: ${data.url}`);
             } else {
                 const err = await res.json();
                 alert(`⚠️ Error al subir modelo 3D: ${err.error || res.statusText}`);
@@ -9553,13 +9703,14 @@
     }
 
     async function subirModelo3dNuevoProd(inputElement) {
-        const file = inputElement.files?.[0];
-        if (!file) return;
+        const rawFile = inputElement.files?.[0];
+        if (!rawFile) return;
 
         const btn = document.getElementById('btn-upload-nuevo-modelo3d');
         const originalText = btn ? btn.innerHTML : '';
         if (btn) btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
 
+        const file = await optimizarModelo3D(rawFile);
         const formData = new FormData();
         formData.append('file', file);
 
@@ -9569,7 +9720,9 @@
                 const data = await res.json();
                 const input = document.getElementById('nuevo-prod-modelo3d');
                 if (input) input.value = data.url;
-                alert(`✅ Modelo 3D cargado: ${data.url}`);
+                const mbAntes = (rawFile.size / 1048576).toFixed(2);
+                const mbDespues = (file.size / 1048576).toFixed(2);
+                alert(`✅ Modelo 3D optimizado y cargado (${mbAntes} MB → ${mbDespues} MB): ${data.url}`);
             } else {
                 const err = await res.json();
                 alert(`⚠️ Error: ${err.error || res.statusText}`);
@@ -9715,9 +9868,10 @@
     }
 
     async function procesarModelo3dRapidoInsumo(e) {
-        const file = e.target?.files?.[0];
-        if (!file || !insumoIdParaModelo3d) return;
+        const rawFile = e.target?.files?.[0];
+        if (!rawFile || !insumoIdParaModelo3d) return;
         const idInsumo = insumoIdParaModelo3d;
+        const file = await optimizarModelo3D(rawFile);
         const formData = new FormData();
         formData.append('file', file);
         try {
@@ -9745,8 +9899,8 @@
     }
 
     async function subirModelo3dBodegaGeneral(inputElement, tipo) {
-        const file = inputElement.files?.[0];
-        if (!file) return;
+        const rawFile = inputElement.files?.[0];
+        if (!rawFile) return;
         const mapIds = {
             pulpas: { btn: 'btn-upload-pulpas-3d', inp: 'ins-modelo3d', id: 'ins-id' },
             vasos: { btn: 'btn-upload-vasos-3d', inp: 'vaso-modelo3d', id: 'vaso-id' },
@@ -9758,6 +9912,7 @@
         const btn = document.getElementById(cfg.btn);
         const orig = btn ? btn.innerHTML : '';
         if (btn) btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+        const file = await optimizarModelo3D(rawFile);
         const formData = new FormData();
         formData.append('file', file);
         try {
