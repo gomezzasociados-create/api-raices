@@ -931,7 +931,7 @@ function renderCatalogo() {
         if (esInsumoCrudoMenu(p.nombre)) return false;
         if (cat.includes('arma') || cat.includes('batido') || cat.includes('porcion') || nom.includes('porcion') || nom.includes('porción')) return false;
 
-        var esExotico = cat.includes('exot') || nom.includes('exot') || nom.includes('pitahaya') || nom.includes('dragon') || nom.includes('persea');
+        var esExotico = cat.includes('exot') || nom.includes('exot') || nom.includes('pitahaya') || nom.includes('dragon') || nom.includes('persea') || nom.includes('dubai');
         var esPulpa = nom.indexOf('pulpas ') === 0 || nom.includes('pack') || nom.includes('pulpas');
         var esPack = cat.includes('pack') || esPulpa;
         var esShot = cat.includes('shot') || nom.includes('shot');

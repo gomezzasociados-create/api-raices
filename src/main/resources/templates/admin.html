@@ -3416,7 +3416,7 @@
         const catNorm = normalizarStr(p.categoria || '');
         const nomNorm = normalizarStr(p.nombre || '');
 
-        if (catNorm.includes('exot') || nomNorm.includes('exot') || nomNorm.includes('pitahaya') || nomNorm.includes('dragon')) {
+        if (catNorm.includes('exot') || nomNorm.includes('exot') || nomNorm.includes('pitahaya') || nomNorm.includes('dragon') || nomNorm.includes('persea') || nomNorm.includes('dubai')) {
             return { key: 'Exóticos', nombre: 'Exóticos', esExotico: true };
         }
         if (catNorm.includes('arma tu batido') || nomNorm.includes('arma tu batido') || catNorm.includes('porciones')) {
