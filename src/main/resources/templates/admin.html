@@ -9414,6 +9414,95 @@
                 }
             });
 
+            // Incluir también las porciones/insumos de Arma tu Batido desde insMem en la Matriz Total
+            const insumosArmaMatriz = (insMem || []).filter(i => {
+                if (!i || !i.nombre) return false;
+                const s = (i.sucursal || 'Antofagasta').toLowerCase();
+                if (s !== suc.toLowerCase()) return false;
+                const c = (i.categoria || '').toLowerCase();
+                const sub = (i.subcategoria || '').toLowerCase();
+                const n = (i.nombre || '').toLowerCase();
+                if (sub.includes('vaso') || sub.includes('sticker') || sub.includes('sello') || sub.includes('tapa') || sub.includes('bolsa') || sub.includes('packaging')) return false;
+                if (n.includes('vaso') || n.includes('sticker') || n.includes('sello') || n.includes('tapa') || n.includes('bolsa')) return false;
+                return c.includes('arma') || c.includes('porcion');
+            });
+
+            insumosArmaMatriz.forEach(ins => {
+                const imgUrl = (ins.imagen && ins.imagen.trim() !== '') ? ins.imagen.trim() : 'default-batido.png';
+                const pVenta = (ins.precioVenta && Number(ins.precioVenta) > 0) ? Math.round(Number(ins.precioVenta)) : Math.round(Number(ins.precio) || 0);
+                const pCosto = Math.round(Number(ins.precio) || 0);
+                const dtoVal = (ins.descuento && ins.descuento > 0) ? Math.min(Math.round(ins.descuento), 100) : 0;
+                const stockVal = Number(ins.unidadActual) || 0;
+                const dosisTxt = `${ins.cantidadPorcion || 1} ${ins.medida || 'gr'}`;
+
+                if (acordeonCont) {
+                    acordeonCont.innerHTML += `
+                        <div class="accordion-item catalogo-acordeon-item" id="item-arma-ins-${ins.idInsumo}" data-id="ins-${ins.idInsumo}" data-categoria="Arma tu Batido" data-nombre="${(ins.nombre || '').toLowerCase()}">
+                            <div class="accordion-header" id="heading-ins-${ins.idInsumo}">
+                                <div class="accordion-button collapsed d-flex justify-content-between align-items-center py-2 px-3"
+                                     data-bs-toggle="collapse"
+                                     data-bs-target="#collapse-ins-${ins.idInsumo}"
+                                     aria-expanded="false"
+                                     aria-controls="collapse-ins-${ins.idInsumo}"
+                                     style="cursor: pointer;">
+                                    <div class="d-flex align-items-center gap-3 flex-grow-1 overflow-hidden me-2">
+                                        <div class="flex-shrink-0">
+                                            ${renderMediaThumbnail(imgUrl, `thumb-ins-${ins.idInsumo}`, "width: 52px; height: 52px; object-fit: cover;")}
+                                        </div>
+                                        <div class="overflow-hidden">
+                                            <div class="fw-bold font-orbitron fs-5 text-white text-truncate">${ins.nombre}</div>
+                                            <div class="d-flex align-items-center gap-2 mt-1 flex-wrap">
+                                                <span class="badge badge-categoria">Arma tu Batido · ${(ins.subcategoria || 'Ingrediente').toUpperCase()}</span>
+                                                <span class="badge bg-dark border border-cyan text-info" style="font-size:0.75rem;"><i class="bi bi-geo-alt me-1"></i>${ins.sucursal || suc}</span>
+                                                <span class="badge bg-dark border border-warning text-warning" style="font-size:0.75rem;">Dosis: ${dosisTxt}</span>
+                                                <span class="badge bg-dark border ${stockVal > 0 ? 'border-success text-success' : 'border-danger text-danger'}" style="font-size:0.75rem;">Stock: ${stockVal} ${ins.medida || 'gr'}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-3 me-3 flex-shrink-0">
+                                        <span class="text-money-green fw-bold fs-4 font-orbitron">$${pVenta.toLocaleString('es-CL')}</span>
+                                        ${dtoVal > 0 ? `<span class="badge-dto-pill">-${dtoVal}% OFF</span>` : ''}
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                        <span class="btn btn-sm btn-outline-info border-0 d-none d-sm-inline font-orbitron" style="font-size:0.8rem;">
+                                            <i class="bi bi-sliders me-1"></i> EDITAR
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="collapse-ins-${ins.idInsumo}" class="accordion-collapse collapse" aria-labelledby="heading-ins-${ins.idInsumo}">
+                                <div class="accordion-body">
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                                        <div class="text-white font-rajdhani fs-6">
+                                            <div><b>Costo porción:</b> $${pCosto.toLocaleString('es-CL')} &nbsp;|&nbsp; <b>Precio Menú:</b> <span class="text-warning fw-bold">$${pVenta.toLocaleString('es-CL')}</span></div>
+                                            <div><b>Modelo 3D:</b> <span class="text-info">${ins.modelo3d || 'Sin modelo 3D asignado'}</span></div>
+                                        </div>
+                                        <div class="d-flex gap-2 flex-wrap">
+                                            ${esSupremo ? `<button type="button" class="btn btn-sm btn-outline-warning font-orbitron" onclick="abrirSubidaModelo3dInsumo(${ins.idInsumo})"><i class="bi bi-stars me-1"></i> SUBIR 3D (.GLB)</button>` : ''}
+                                            <button type="button" class="btn btn-sm btn-info text-dark fw-bold font-orbitron" onclick="document.querySelector('[data-bs-target=\\'#tab-bodegas\\']')?.click(); setTimeout(() => { editarInsumo(${ins.idInsumo}); }, 150);"><i class="bi bi-pencil-square me-1"></i> EDITAR EN BODEGA</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`;
+                }
+                if (tb) {
+                    tb.innerHTML += `
+                        <tr>
+                            <td class="align-middle">${renderMediaThumbnail(imgUrl, `tb-ins-${ins.idInsumo}`, "width: 48px; height: 48px; object-fit: cover;")}</td>
+                            <td class="align-middle fw-bold text-white">${ins.nombre}</td>
+                            <td class="align-middle text-warning">Arma tu Batido</td>
+                            <td class="align-middle text-white-50">${ins.subcategoria || '-'} · ${dosisTxt}</td>
+                            <td class="align-middle text-white">${ins.sucursal || suc}</td>
+                            <td class="align-middle text-money-green fw-bold">$${pVenta.toLocaleString('es-CL')}</td>
+                            <td class="align-middle text-info">${dtoVal}%</td>
+                            <td class="align-middle">
+                                <button type="button" class="btn btn-sm btn-outline-info" onclick="document.querySelector('[data-bs-target=\\'#tab-bodegas\\']')?.click(); setTimeout(() => { editarInsumo(${ins.idInsumo}); }, 150);">EDITAR</button>
+                            </td>
+                        </tr>`;
+                }
+            });
+
             filtrarCatalogoAcordeon();
 
         } catch(e) { console.error("Error al cargar el catálogo:", e); }
@@ -10112,6 +10201,7 @@
             if (categoriaFiltroMatriz === '500 mls') label = 'ELÍXIRES';
             else if (categoriaFiltroMatriz === 'Packs') label = 'PACKS DE PULPAS';
             else if (categoriaFiltroMatriz === 'Shots') label = 'SHOTS';
+            else if (categoriaFiltroMatriz.toLowerCase().includes('arma')) label = 'PORCIONES ARMA TU BATIDO';
             else if (categoriaFiltroMatriz.toLowerCase().includes('exot')) label = 'EXÓTICOS';
             contador.innerText = `MOSTRANDO ${visibles} DE ${items.length} ${label} EN MATRIZ`;
         }
